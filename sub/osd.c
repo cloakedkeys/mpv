@@ -233,6 +233,19 @@ bool osd_get_render_subs_in_filter(struct osd_state *osd)
     return r;
 }
 
+bool osd_has_hdr_typesetting(struct osd_state *osd)
+{
+    bool res = false;
+    mp_mutex_lock(&osd->lock);
+    for (int n = 0; n < 2; n++) {
+        struct dec_sub *sub = osd->objs[OSDTYPE_SUB + n]->sub;
+        if (sub)
+            sub_control(sub, SD_CTRL_HAS_HDR_TYPESETTING, &res);
+    }
+    mp_mutex_unlock(&osd->lock);
+    return res;
+}
+
 void osd_set_render_subs_in_filter(struct osd_state *osd, bool s)
 {
     mp_mutex_lock(&osd->lock);
