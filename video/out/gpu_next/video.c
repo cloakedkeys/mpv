@@ -872,10 +872,12 @@ static bool update_hdr_subs(struct mppl_video *p, struct sub_bitmaps *item,
         before.packed = hs->packed;
         before.parts = hs->split->before;
         before.num_parts = hs->split->num_before;
-        if (!before.num_parts)
-            goto done;
-
         struct osd_entry *entry = &hs->state.entries[0];
+        if (!before.num_parts) {
+            unref_regions(p, entry);
+            goto done;
+        }
+
         if (!update_regions(p, entry, &before))
             goto error;
         hs->rc = (struct mp_rect){0};
@@ -955,6 +957,7 @@ done:
 error:
     MP_ERR(p, "Failed preparing HDR subtitles, disabling.\n");
     hs->failed = true;
+    unref_regions(p, &hs->state.entries[0]);
     reset_hdr_subs(p);
     return false;
 }
