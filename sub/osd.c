@@ -235,6 +235,9 @@ bool osd_get_render_subs_in_filter(struct osd_state *osd)
 
 bool osd_has_hdr_typesetting(struct osd_state *osd)
 {
+    if (!osd)
+        return false;
+
     bool res = false;
     mp_mutex_lock(&osd->lock);
     for (int n = 0; n < 2; n++) {
