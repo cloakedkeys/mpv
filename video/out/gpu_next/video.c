@@ -1939,44 +1939,60 @@ static void apply_crop(struct pl_frame *frame, struct mp_rect crop,
     }
 }
 
+static int get_blend_subs(struct mppl_video *p, const struct mp_image *src)
+{
+    const struct gl_video_opts *opts = p->opts_cache->opts;
+    // libplacebo flips overlays of the image only if it caches the frame, so
+    // they would be upside down while paused or with interpolation.
+    return src && !src->params.vflip ? opts->blend_subs : BLEND_SUBS_NO;
+}
+
 static bool can_blend_hdr_subs(struct mppl_video *p, const struct mp_image *src,
                                const struct mp_rect *dst)
 {
-    const struct gl_video_opts *opts = p->opts_cache->opts;
-    // With blend_subs, the position of subtitles on rotated video depends on
-    // whether libplacebo caches the frame, so the hook couldn't match that.
     return src && pl_color_transfer_is_hdr(src->params.color.transfer) &&
-           !(opts->blend_subs && (src->params.rotate || src->params.vflip)) &&
            !p->hdr_subs.failed && dst->x0 < dst->x1 && dst->y0 < dst->y1 &&
            p->deep_region_fmt && (p->deep_region_fmt->caps & PL_FMT_CAP_BLENDABLE);
 }
 
 // Update subtitles which are blended with a frame because of blend_subs.
 static void update_blend_subs(struct mppl_video *p, struct pl_frame *image,
-                              const struct pl_frame *target, int flags, float ref_luma,
-                              bool can_blend_hdr)
+                              const struct pl_frame *target, int blend_subs,
+                              int flags, float ref_luma, bool can_blend_hdr)
 {
-    const struct gl_video_opts *opts = p->opts_cache->opts;
     struct mp_image *mpi = image->user_data;
     struct frame_priv *fp = mpi->priv;
-    bool video_res = opts->blend_subs == BLEND_SUBS_VIDEO;
-    float w = pl_rect_w(video_res ? image->crop : target->crop);
-    float h = pl_rect_h(video_res ? image->crop : target->crop);
-    float rx = w / pl_rect_w(image->crop);
-    float ry = h / pl_rect_h(image->crop);
+    bool video_res = blend_subs == BLEND_SUBS_VIDEO;
+    // Subtitles in the resolution of the video are rotated with it, others are
+    // relative to the rotated video.
+    int rotation = video_res ? 0 : image->rotation & 3;
+    pl_rect2df src = image->crop, dst = target->crop;
+    // Parts of the video which aren't visible: left, top, right and bottom
+    float hidden[4] = {
+        src.x0, src.y0, p->image_params.w - src.x1, p->image_params.h - src.y1,
+    };
+    pl_rect2df_rotate(&src, rotation);
+    if (video_res)
+        pl_rect2df_rotate(&dst, -image->rotation);
+    float src_w = fabsf(pl_rect_w(src)), src_h = fabsf(pl_rect_h(src));
+    float dst_w = fabsf(pl_rect_w(dst)), dst_h = fabsf(pl_rect_h(dst));
+    float w = video_res ? src_w : dst_w;
+    float h = video_res ? src_h : dst_h;
+    float rx = w / src_w;
+    float ry = h / src_h;
     struct mp_osd_res res = {
         .w = w,
         .h = h,
-        .ml = -image->crop.x0 * rx,
-        .mr = (image->crop.x1 - p->image_params.w) * rx,
-        .mt = -image->crop.y0 * ry,
-        .mb = (image->crop.y1 - p->image_params.h) * ry,
+        .ml = -hidden[(4 - rotation) % 4] * rx,
+        .mt = -hidden[(5 - rotation) % 4] * ry,
+        .mr = -hidden[(6 - rotation) % 4] * rx,
+        .mb = -hidden[(7 - rotation) % 4] * ry,
         .display_par = 1.0,
     };
     struct hdr_target hdr = {
         .video = {0, 0, res.w, res.h},
-        .scale_x = pl_rect_w(target->crop) / w,
-        .scale_y = pl_rect_h(target->crop) / h,
+        .scale_x = dst_w / w,
+        .scale_y = dst_h / h,
     };
     update_overlays(p, res, flags,
                     video_res ? PL_OVERLAY_COORDS_SRC_CROP : PL_OVERLAY_COORDS_DST_CROP,
@@ -2410,24 +2426,26 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
 #endif
     }
     stats_time_start(p->stats, "osd-update");
+    int blend_subs = get_blend_subs(p, frame->current);
     bool can_blend_hdr = can_blend_hdr_subs(p, frame->current, &p->dst) &&
                          osd_has_hdr_typesetting(p->osd);
     // If frames are mixed, typesetting is a part of each of them. As subtitles
     // are then rendered in advance for frames, use the same for dialogue.
-    bool subs_per_frame = can_blend_hdr && params.frame_mixer && !opts->blend_subs;
+    bool subs_per_frame = can_blend_hdr && params.frame_mixer && !blend_subs;
     struct hdr_target hdr = { .video = p->dst, .scale_x = 1, .scale_y = 1 };
     update_overlays(p, p->osd_res,
-                    (frame->current && opts->blend_subs) || subs_per_frame ? OSD_DRAW_OSD_ONLY : 0,
+                    blend_subs || subs_per_frame ? OSD_DRAW_OSD_ONLY : 0,
                     PL_OVERLAY_COORDS_DST_FRAME, &p->osd_state, &target, frame->current,
                     frame->current ? frame->current->params.stereo3d : 0, get_ref_luma(p),
                     can_blend_hdr ? &hdr : NULL);
-    if (subs_per_frame || (can_blend_hdr && opts->blend_subs) ||
+    if (subs_per_frame || (can_blend_hdr && blend_subs) ||
         (hdr.layer && hdr.layer->split->num_before))
     {
         // Subtitles are relative to the video with blend_subs
-        add_hdr_subs_hook(p, &params, frame->current->params.rotate / 90,
+        add_hdr_subs_hook(p, &params,
+                          blend_subs == BLEND_SUBS_VIDEO ? 0 : frame->current->params.rotate / 90,
                           frame->current->params.vflip,
-                          opts->blend_subs ? 0 : p->dst.x0, opts->blend_subs ? 0 : p->dst.y0);
+                          blend_subs ? 0 : p->dst.x0, blend_subs ? 0 : p->dst.y0);
     }
     stats_time_end(p->stats, "osd-update");
     apply_crop(&target, p->dst, swframe->fbo->params.w, swframe->fbo->params.h);
@@ -2479,20 +2497,20 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
         // be partially avoided by instead flushing the queue on resizes, but
         // doing it this way avoids unnecessarily re-uploading frames.
         const struct pl_frame *nearest = pl_frame_mix_nearest(&mix);
-        if (frame->redraw && (opts->blend_subs || subs_per_frame))
+        if (frame->redraw && (blend_subs || subs_per_frame))
             p->osd_sync++;
         for (int i = 0; i < mix.num_frames; i++) {
             struct pl_frame *image = (struct pl_frame *) mix.frames[i];
             struct mp_image *mpi = image->user_data;
             struct frame_priv *fp = mpi->priv;
             apply_crop(image, p->src, p->image_params.w, p->image_params.h);
-            if (!opts->blend_subs)
+            if (!blend_subs)
                 image->num_overlays = 0;
-            if (opts->blend_subs || subs_per_frame) {
-                if (fp->osd_sync < p->osd_sync || fp->blend_subs != opts->blend_subs) {
+            if (blend_subs || subs_per_frame) {
+                if (fp->osd_sync < p->osd_sync || fp->blend_subs != blend_subs) {
                     stats_time_start(p->stats, "osd-blend-update");
-                    if (opts->blend_subs) {
-                        update_blend_subs(p, image, &target, OSD_DRAW_SUB_ONLY,
+                    if (blend_subs) {
+                        update_blend_subs(p, image, &target, blend_subs, OSD_DRAW_SUB_ONLY,
                                           get_ref_luma(p), can_blend_hdr);
                     } else {
                         // Drawn below if it's the current frame
@@ -2505,7 +2523,7 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
                     }
                     stats_time_end(p->stats, "osd-blend-update");
                     fp->osd_sync = p->osd_sync;
-                    fp->blend_subs = opts->blend_subs;
+                    fp->blend_subs = blend_subs;
                 }
             } else {
                 fp->osd_sync = 0;
@@ -2523,7 +2541,7 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
             // This is safe to do because `pl_frame_mix.signature` lives in
             // temporary memory that is only valid for this `pl_queue_update`.
             uint64_t *signature = &((uint64_t *) mix.signatures)[i];
-            if (opts->blend_subs)
+            if (blend_subs)
                 *signature ^= fp->osd_sync << 48;
             *signature ^= hdr_layer_signature(fp->hdr_layer);
         }
@@ -2793,8 +2811,9 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
     struct hdr_layer *window_layer = fp->hdr_layer;
     fp->hdr_layer = NULL;
     bool can_blend_hdr = can_blend_hdr_subs(p, mpi, &dst) && osd_has_hdr_typesetting(p->osd);
-    if (opts->blend_subs) {
-        update_blend_subs(p, &image, &target, osd_flags, 0, can_blend_hdr);
+    int blend_subs = get_blend_subs(p, mpi);
+    if (blend_subs) {
+        update_blend_subs(p, &image, &target, blend_subs, osd_flags, 0, can_blend_hdr);
         fp->osd_sync = 0;
     } else {
         // Disable overlays when blend_subs is disabled
@@ -2806,8 +2825,9 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
         image.num_overlays = 0;
     }
     if (fp->hdr_layer) {
-        add_hdr_subs_hook(p, &params, image.rotation, false,
-                          opts->blend_subs ? 0 : dst.x0, opts->blend_subs ? 0 : dst.y0);
+        add_hdr_subs_hook(p, &params,
+                          blend_subs == BLEND_SUBS_VIDEO ? 0 : image.rotation, false,
+                          blend_subs ? 0 : dst.x0, blend_subs ? 0 : dst.y0);
     }
 
     bool render_ok = pl_render_image(p->rr, &image, &target, &params);
