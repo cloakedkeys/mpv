@@ -34,6 +34,8 @@ void mp_sub_packer_pack_ass(struct mp_sub_packer *p, ASS_Image **image_lists,
                             int num_image_lists, bool changed, bool video_color_space,
                             int preferred_osd_format, struct sub_bitmaps *out);
 
+void mp_sub_packer_pack_bgra(struct mp_sub_packer *p, struct sub_bitmaps *imgs,
+                             bool changed, struct sub_bitmaps *out);
 #if HAVE_SUBRANDR
 struct sbr_instanced_raster_pass;
 void mp_sub_packer_pack_sbr(struct mp_sub_packer *p, struct sbr_instanced_raster_pass *pass,

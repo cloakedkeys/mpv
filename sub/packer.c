@@ -320,6 +320,46 @@ void mp_sub_packer_pack_ass(struct mp_sub_packer *p, ASS_Image **image_lists,
     p->cached_subs_valid = true;
 }
 
+// Pack separate SUBBITMAP_BGRA parts into a single image, and make *out point
+// to it. *out is completely overwritten. If anything is different from the last
+// call, changed must be set.
+void mp_sub_packer_pack_bgra(struct mp_sub_packer *p, struct sub_bitmaps *imgs,
+                             bool changed, struct sub_bitmaps *out)
+{
+    if (p->cached_subs_valid && !changed) {
+        *out = p->cached_subs;
+        return;
+    }
+
+    *out = (struct sub_bitmaps){.change_id = 1};
+    p->cached_subs_valid = false;
+
+    struct sub_bitmaps res = *imgs;
+    MP_TARRAY_GROW(p, p->cached_parts, res.num_parts);
+    res.parts = p->cached_parts;
+    for (int n = 0; n < res.num_parts; n++)
+        res.parts[n] = imgs->parts[n];
+
+    if (!pack(p, &res, IMGFMT_BGRA))
+        return;
+
+    int stride = res.packed->stride[0];
+    for (int n = 0; n < res.num_parts; n++) {
+        struct sub_bitmap *b = &res.parts[n];
+        uint8_t *pdata = res.packed->planes[0] + b->src_y * stride + b->src_x * 4;
+        memcpy_pic(pdata, b->bitmap, b->w * 4, b->h, stride, b->stride);
+        fill_padding_4(pdata, b->w, b->h, stride, p->packer->padding);
+        b->bitmap = pdata;
+        b->stride = stride;
+    }
+
+    res.change_id = 1;
+    *out = res;
+    p->cached_subs = res;
+    p->cached_subs.change_id = 0;
+    p->cached_subs_valid = true;
+}
+
 #if HAVE_SUBRANDR
 // Pack the images in `res` into a BGRA8 atlas and populate `res->parts`
 // with instances of the images as described by `pass`.

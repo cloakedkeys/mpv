@@ -41,6 +41,7 @@
 #include "osdep/threads.h"
 #include "stream/stream.h"
 #include "sub/draw_bmp.h"
+#include "sub/split_regions.h"
 #include "video/fmt-conversion.h"
 #include "video/mp_image.h"
 #include "video/out/placebo/utils.h"
@@ -52,8 +53,17 @@
 #include "sub/osd.h"
 
 
+// Texture for one part of SUBBITMAP_REGIONS. Can be used by several frames.
+struct region_tex {
+    pl_tex tex;
+    uint64_t id_space, id; // see struct sub_bitmap
+    int refs;
+};
+
 struct osd_entry {
     pl_tex tex;
+    struct region_tex **regions; // SUBBITMAP_REGIONS only, one for each part
+    int num_regions;
     struct pl_overlay_part *parts;
     int num_parts;
     int change_id;
@@ -63,6 +73,30 @@ struct overlay_state {
     struct osd_entry entries[MAX_OSD_PARTS];
     struct pl_overlay *overlays;
     int num_overlays;
+};
+
+// Typesetting made for HDR, which is blended with the video before tone mapping
+struct hdr_subs {
+    bool active;        // whether there is any for the current frame
+    bool failed;
+    uint64_t last_id, last_signature;
+
+    // Result of split_regions(), and what it was created from
+    struct mp_image *packed; // keeps all pixels allocated
+    struct split_regions *split;
+    struct mp_rect video;
+    uint64_t id_space;
+    struct sub_bitmap *parts;
+    int num_parts;
+
+    // All parts blended, using the color space of the video
+    pl_renderer rr;
+    struct overlay_state state;
+    pl_tex tex;
+    struct mp_rect rc;  // position on the screen
+    struct pl_color_space color;
+    struct pl_hook hook;
+    const struct pl_hook **hooks; // temporary, all hooks including this one
 };
 
 struct scaler_params {
@@ -127,12 +161,17 @@ struct mppl_video {
     pl_renderer rr;
     pl_queue queue;
     pl_fmt osd_fmt[SUBBITMAP_COUNT];
+    pl_fmt deep_region_fmt; // see sub_bitmaps.deep_regions
+    bool sub_formats[SUBBITMAP_COUNT];
     pl_tex *sub_tex;
     int num_sub_tex;
+    struct region_tex **region_tex; // least recently released first
+    int num_region_tex;
 
     struct mp_rect src, dst;
     struct mp_osd_res osd_res;
     struct overlay_state osd_state;
+    struct hdr_subs hdr_subs;
 
     uint64_t last_id;
     double queue_pts[VO_MAX_REQ_FRAMES];
@@ -425,6 +464,117 @@ static bool upload_overlay_tex(struct mppl_video *p, struct osd_entry *entry,
     return true;
 }
 
+// Maximum number of textures kept in case they are needed again
+#define MAX_UNUSED_REGIONS 32
+
+static void unref_region(struct mppl_video *p, struct region_tex *region)
+{
+    if (--region->refs)
+        return;
+
+    // Move it to the end
+    for (int n = 0; n < p->num_region_tex; n++) {
+        if (p->region_tex[n] == region) {
+            MP_TARRAY_REMOVE_AT(p->region_tex, p->num_region_tex, n);
+            break;
+        }
+    }
+    MP_TARRAY_APPEND(p, p->region_tex, p->num_region_tex, region);
+
+    int unused = 0;
+    for (int n = p->num_region_tex - 1; n >= 0; n--) {
+        region = p->region_tex[n];
+        if (region->refs || ++unused <= MAX_UNUSED_REGIONS)
+            continue;
+        pl_tex_destroy(p->gpu, &region->tex);
+        talloc_free(region);
+        MP_TARRAY_REMOVE_AT(p->region_tex, p->num_region_tex, n);
+    }
+}
+
+static void unref_regions(struct mppl_video *p, struct osd_entry *entry)
+{
+    for (int n = 0; n < entry->num_regions; n++)
+        unref_region(p, entry->regions[n]);
+    TA_FREEP(&entry->regions);
+    entry->num_regions = 0;
+}
+
+// Returns a new reference, or NULL on failure.
+static struct region_tex *get_region(struct mppl_video *p,
+                                     const struct sub_bitmaps *item,
+                                     const struct sub_bitmap *b)
+{
+    pl_fmt fmt = item->deep_regions ? p->deep_region_fmt : p->osd_fmt[SUBBITMAP_REGIONS];
+    struct region_tex *region = NULL;
+    for (int n = 0; n < p->num_region_tex; n++) {
+        struct region_tex *cur = p->region_tex[n];
+        if (cur->id == b->id && cur->id_space == item->id_space) {
+            cur->refs++;
+            return cur;
+        }
+        // The exact size is needed, or unrelated pixels are visible at the
+        // edges if the overlay is scaled.
+        if (!region && !cur->refs && cur->tex && cur->tex->params.format == fmt &&
+            cur->tex->params.w == b->w && cur->tex->params.h == b->h)
+            region = cur;
+    }
+
+    if (!region) {
+        region = talloc_zero(p, struct region_tex);
+        MP_TARRAY_APPEND(p, p->region_tex, p->num_region_tex, region);
+        region->tex = pl_tex_create(p->gpu, &(struct pl_tex_params) {
+            .format = fmt,
+            .w = b->w,
+            .h = b->h,
+            .host_writable = true,
+            .sampleable = true,
+        });
+    }
+    region->refs = 1;
+    region->id = 0; // not valid until uploaded
+
+    struct pl_tex_transfer_params upload_params = {
+        .tex        = region->tex,
+        .row_pitch  = b->stride,
+        .ptr        = b->bitmap,
+    };
+    // Keep the pixels alive until they are fully read.
+    if (p->gpu->limits.callbacks) {
+        upload_params.callback = talloc_free;
+        upload_params.priv = mp_image_new_ref(item->packed);
+    }
+    if (!region->tex || !pl_tex_upload(p->gpu, &upload_params)) {
+        MP_ERR(p, "Failed uploading subtitle texture!\n");
+        talloc_free(upload_params.priv);
+        unref_region(p, region);
+        return NULL;
+    }
+    region->id_space = item->id_space;
+    region->id = b->id;
+    return region;
+}
+
+static bool update_regions(struct mppl_video *p, struct osd_entry *entry,
+                           const struct sub_bitmaps *item)
+{
+    // Add new references first to not lose textures which are still needed.
+    struct osd_entry old = *entry;
+    entry->num_regions = 0;
+    entry->regions = talloc_array(p, struct region_tex *, item->num_parts);
+    bool ok = true;
+    for (int n = 0; n < item->num_parts && ok; n++) {
+        struct region_tex *region = get_region(p, item, &item->parts[n]);
+        if (region) {
+            entry->regions[entry->num_regions++] = region;
+        } else {
+            ok = false;
+        }
+    }
+    unref_regions(p, &old);
+    return ok;
+}
+
 // Duplicate overlay parts for each eye in stereo 3D modes
 static void dup_stereo_parts(struct mppl_video *p, struct osd_entry *entry, int start,
                              struct mp_osd_res res, const int div[2])
@@ -526,8 +676,32 @@ static struct pl_color_space libass_overlay_color(struct mppl_video *p,
     return color;
 }
 
+static struct pl_color_space region_overlay_color(struct mppl_video *p,
+                                                  const struct sub_bitmaps *item,
+                                                  const struct sub_bitmap *b,
+                                                  const struct mp_image *src,
+                                                  float ref_luma)
+{
+    const struct sub_region_color *region = &item->region_colors[b->region_color];
+    // Has to be equal to the one of the image, so libplacebo uses the same
+    // tone mapping. This way, colors matching the video still do afterwards.
+    if (region->mode == SUB_COLOR_VIDEO && src)
+        return src->params.color;
+    struct pl_color_space text = libass_overlay_color(p, item, src, ref_luma);
+    if (region->mode != SUB_COLOR_SPACE)
+        return text;
+
+    struct pl_color_space color = region->space;
+    if (!pl_color_transfer_is_hdr(color.transfer)) {
+        bool video_hdr = src && pl_color_transfer_is_hdr(src->params.color.transfer);
+        if (!video_hdr || p->next_opts->sub_hdr_peak || !color.hdr.max_luma)
+            color.hdr = text.hdr;
+    }
+    return color;
+}
+
 static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
-                            const struct osd_entry *entry,
+                            const struct osd_entry *entry, pl_tex tex,
                             const struct sub_bitmaps *item,
                             const struct pl_color_space *color, int start,
                             enum pl_overlay_coords coords)
@@ -535,7 +709,7 @@ static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
     MP_TARRAY_GROW(p, state->overlays, state->num_overlays);
     struct pl_overlay *ol = &state->overlays[state->num_overlays++];
     *ol = (struct pl_overlay) {
-        .tex = entry->tex,
+        .tex = tex,
         .parts = entry->parts + start,
         .num_parts = entry->num_parts - start,
         .color = *color,
@@ -544,6 +718,7 @@ static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
 
     switch (item->format) {
     case SUBBITMAP_BGRA:
+    case SUBBITMAP_REGIONS:
         ol->mode = PL_OVERLAY_NORMAL;
         ol->repr.alpha = PL_ALPHA_PREMULTIPLIED;
         break;
@@ -554,11 +729,262 @@ static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
     }
 }
 
+static struct pl_hook_res hdr_subs_hook(void *priv, const struct pl_hook_params *params)
+{
+    struct mppl_video *p = priv;
+    struct hdr_subs *hs = &p->hdr_subs;
+    struct pl_hook_res failed = { .failed = true };
+
+    int w = params->tex->params.w, h = params->tex->params.h;
+    pl_tex fbo = params->get_tex(params->priv, w, h);
+    pl_shader sh = pl_dispatch_begin(params->dispatch);
+    if (!fbo || !pl_shader_sample_direct(sh, pl_sample_src(.tex = params->tex)))
+        goto error;
+
+    // Blend with the same encoding the script was made for. The image is in
+    // linear light if it was downscaled.
+    struct pl_color_space linear = params->color, encoded = params->color;
+    encoded.transfer = params->orig_color->transfer;
+    bool convert = linear.transfer != encoded.transfer;
+    if (convert) {
+        pl_shader_linearize(sh, &linear);
+        linear.transfer = PL_COLOR_TRC_LINEAR;
+        pl_shader_delinearize(sh, &encoded);
+    }
+
+    int offset[2] = {
+        hs->rc.x0 - params->dst_rect.x0 + lrintf(params->rect.x0),
+        hs->rc.y0 - params->dst_rect.y0 + lrintf(params->rect.y0),
+    };
+    bool ok = pl_shader_custom(sh, &(struct pl_custom_shader) {
+        .description = "HDR subtitles",
+        .body = "ivec2 sub_pos = ivec2(gl_FragCoord.xy) - sub_offset;               \n"
+                "if (all(greaterThanEqual(sub_pos, ivec2(0))) &&                    \n"
+                "    all(lessThan(sub_pos, textureSize(sub_tex, 0))))               \n"
+                "{                                                                  \n"
+                "    vec4 sub = texelFetch(sub_tex, sub_pos, 0);                    \n"
+                "    color = sub + (1.0 - sub.a) * color;                           \n"
+                "}                                                                  \n",
+        .input = PL_SHADER_SIG_COLOR,
+        .output = PL_SHADER_SIG_COLOR,
+        .descriptors = &(struct pl_shader_desc) {
+            .desc = {
+                .name = "sub_tex",
+                .type = PL_DESC_SAMPLED_TEX,
+            },
+            .binding.object = hs->tex,
+        },
+        .num_descriptors = 1,
+        .variables = &(struct pl_shader_var) {
+            .var = pl_var_ivec2("sub_offset"),
+            .data = offset,
+            .dynamic = true,
+        },
+        .num_variables = 1,
+    });
+    if (!ok)
+        goto error;
+
+    if (convert) {
+        pl_shader_linearize(sh, &encoded);
+        struct pl_color_space color = params->color;
+        if (color.transfer != PL_COLOR_TRC_LINEAR)
+            pl_shader_delinearize(sh, &color);
+    }
+    if (!pl_dispatch_finish(params->dispatch, pl_dispatch_params(
+            .shader = &sh,
+            .target = fbo,
+        )))
+        goto error;
+
+    return (struct pl_hook_res) {
+        .output = PL_HOOK_SIG_TEX,
+        .tex = fbo,
+        .repr = params->repr,
+        .color = params->color,
+        .components = params->components,
+        .rect = params->rect,
+    };
+
+error:
+    MP_ERR(p, "Failed blending HDR subtitles, disabling.\n");
+    hs->failed = true;
+    pl_dispatch_abort(params->dispatch, &sh);
+    return failed;
+}
+
+static bool has_video_colors(const struct sub_bitmaps *item)
+{
+    for (int n = 0; n < item->num_parts; n++) {
+        if (item->region_colors[item->parts[n].region_color].mode == SUB_COLOR_VIDEO)
+            return true;
+    }
+    return false;
+}
+
+static void reset_hdr_subs(struct mppl_video *p)
+{
+    struct hdr_subs *hs = &p->hdr_subs;
+    TA_FREEP(&hs->packed);
+    TA_FREEP(&hs->parts);
+    hs->split = NULL;
+    hs->num_parts = 0;
+}
+
+static bool hdr_subs_unchanged(struct hdr_subs *hs, const struct sub_bitmaps *item,
+                               struct mp_rect video, const struct pl_color_space *color)
+{
+    if (!hs->split || hs->num_parts != item->num_parts || hs->id_space != item->id_space ||
+        !mp_rect_equals(&hs->video, &video) || !pl_color_space_equal(&hs->color, color))
+        return false;
+    for (int n = 0; n < hs->num_parts; n++) {
+        const struct sub_bitmap *a = &hs->parts[n], *b = &item->parts[n];
+        if (a->id != b->id || a->x != b->x || a->y != b->y)
+            return false;
+    }
+    return true;
+}
+
+// Split the parts of item, and blend those needed before tone mapping.
+// Returns false if everything has to be drawn after tone mapping instead.
+static bool update_hdr_subs(struct mppl_video *p, struct sub_bitmaps *item,
+                            const struct mp_image *src, struct mp_rect video)
+{
+    struct hdr_subs *hs = &p->hdr_subs;
+    // HDR metadata can change with each frame, but doesn't matter here
+    struct pl_color_space color = {
+        .primaries = src->params.color.primaries,
+        .transfer = src->params.color.transfer,
+    };
+    if (!hdr_subs_unchanged(hs, item, video, &color)) {
+        reset_hdr_subs(p);
+        void *ctx = talloc_new(NULL);
+        talloc_steal(ctx, mp_image_new_ref(item->packed));
+        hs->split = split_regions(ctx, item, video, &hs->last_id);
+        hs->packed = mp_image_new_custom_ref(NULL, ctx, talloc_free);
+        hs->video = video;
+        hs->color = color;
+        hs->id_space = item->id_space;
+        hs->parts = talloc_memdup(NULL, item->parts, item->num_parts * sizeof(item->parts[0]));
+        hs->num_parts = item->num_parts;
+
+        struct sub_bitmaps before = *item;
+        before.packed = hs->packed;
+        before.parts = hs->split->before;
+        before.num_parts = hs->split->num_before;
+        struct osd_entry *entry = &hs->state.entries[0];
+        if (!before.num_parts) {
+            unref_regions(p, entry);
+            goto done;
+        }
+
+        if (!update_regions(p, entry, &before))
+            goto error;
+        hs->rc = (struct mp_rect){0};
+        for (int n = 0; n < before.num_parts; n++) {
+            const struct sub_bitmap *b = &before.parts[n];
+            struct mp_rect rc = {b->x, b->y, b->x + b->w, b->y + b->h};
+            if (n) {
+                mp_rect_union(&hs->rc, &rc);
+            } else {
+                hs->rc = rc;
+            }
+        }
+        mp_rect_intersection(&hs->rc, &video);
+
+        if (!hs->rr)
+            hs->rr = pl_renderer_create(p->pllog, p->gpu);
+        bool ok = pl_tex_recreate(p->gpu, &hs->tex, pl_tex_params(
+            .w = mp_rect_w(hs->rc),
+            .h = mp_rect_h(hs->rc),
+            .format = p->deep_region_fmt,
+            .sampleable = true,
+            .renderable = true,
+            .blit_dst = p->deep_region_fmt->caps & PL_FMT_CAP_BLITTABLE,
+        ));
+        if (!ok)
+            goto error;
+
+        hs->state.num_overlays = 0;
+        entry->num_parts = 0;
+        MP_TARRAY_GROW(p, entry->parts, before.num_parts);
+        for (int n = 0; n < before.num_parts; n++) {
+            const struct sub_bitmap *b = &before.parts[n];
+            float x = b->x - hs->rc.x0, y = b->y - hs->rc.y0;
+            entry->parts[entry->num_parts++] = (struct pl_overlay_part) {
+                .src = { 0, 0, b->w, b->h },
+                .dst = { x, y, x + b->w, y + b->h },
+            };
+            add_run_overlay(p, &hs->state, entry, entry->regions[n]->tex, &before,
+                            &color, n, PL_OVERLAY_COORDS_DST_FRAME);
+        }
+        struct pl_frame target = {
+            .num_planes = 1,
+            .planes[0] = {
+                .texture = hs->tex,
+                .components = 4,
+                .component_mapping = {0, 1, 2, 3},
+            },
+            .repr = pl_color_repr_rgb,
+            .color = color,
+            .overlays = hs->state.overlays,
+            .num_overlays = hs->state.num_overlays,
+        };
+        target.repr.alpha = PL_ALPHA_PREMULTIPLIED;
+        struct pl_render_params params = pl_render_fast_params;
+        params.background = PL_CLEAR_COLOR;
+        params.background_transparency = 1;
+        if (!pl_render_image(hs->rr, NULL, &target, &params))
+            goto error;
+
+        // This is part of what cached frames of the video are identified by
+        hs->hook = (struct pl_hook) {
+            .stages = PL_HOOK_SCALED,
+            .input = PL_HOOK_SIG_TEX,
+            .priv = p,
+            .hook = hdr_subs_hook,
+            .signature = ++hs->last_signature,
+        };
+    }
+
+done:
+    hs->active = hs->split->num_before;
+    item->parts = hs->split->after;
+    item->num_parts = hs->split->num_after;
+    item->packed = hs->packed;
+    return true;
+
+error:
+    MP_ERR(p, "Failed preparing HDR subtitles, disabling.\n");
+    hs->failed = true;
+    unref_regions(p, &hs->state.entries[0]);
+    reset_hdr_subs(p);
+    return false;
+}
+
+static void add_hdr_subs_hook(struct mppl_video *p, struct pl_render_params *params)
+{
+    struct hdr_subs *hs = &p->hdr_subs;
+    if (!hs->active)
+        return;
+    int num = 0;
+    for (int n = 0; n < params->num_hooks; n++)
+        MP_TARRAY_APPEND(p, hs->hooks, num, params->hooks[n]);
+    // Last, as shaders changing the video shouldn't change subtitles
+    MP_TARRAY_APPEND(p, hs->hooks, num, &hs->hook);
+    params->hooks = hs->hooks;
+    params->num_hooks = num;
+}
+
+// video is set to where the video is displayed if subtitles can be blended with
+// it before tone mapping. This is done by the hook, see add_hdr_subs_hook().
 static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
                             int flags, enum pl_overlay_coords coords,
                             struct overlay_state *state, struct pl_frame *frame,
-                            struct mp_image *src, int stereo_mode, float ref_luma)
+                            struct mp_image *src, int stereo_mode, float ref_luma,
+                            const struct mp_rect *video)
 {
+    p->hdr_subs.active = false;
     if (!p->osd) {
         frame->num_overlays = 0;
         return;
@@ -569,38 +995,57 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
     mp_get_3d_side_by_side(stereo_mode, div);
     res.w /= div[0];
     res.h /= div[1];
-    struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, mp_draw_sub_formats);
+    struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, p->sub_formats);
 
     state->num_overlays = 0;
+    bool has_regions[MAX_OSD_PARTS] = {0};
+    bool first = true;
+    bool use_hdr_subs = false;
 
     for (int n = 0; n < subs->num_items; n++) {
         const struct sub_bitmaps *item = subs->items[n];
         if (!item->num_parts || !item->packed)
             continue;
         struct osd_entry *entry = &state->entries[item->render_index];
-        if (!upload_overlay_tex(p, entry, item))
+        bool regions = item->format == SUBBITMAP_REGIONS;
+        // Anything drawn earlier might be covered by it
+        struct sub_bitmaps split;
+        if (first && regions && video && !p->hdr_subs.failed && has_video_colors(item)) {
+            split = *item;
+            use_hdr_subs = update_hdr_subs(p, &split, src, *video);
+            if (use_hdr_subs)
+                item = &split;
+        }
+        first = false;
+        has_regions[item->render_index] = regions;
+        if (regions ? !update_regions(p, entry, item) :
+                      !upload_overlay_tex(p, entry, item))
             break;
 
         MP_TARRAY_GROW(p, entry->parts, item->num_parts * div[0] * div[1]);
         entry->num_parts = 0;
         struct pl_color_space color = {0};
+        pl_tex tex = entry->tex;
         int start = -1;
         for (int i = 0; i < item->num_parts; i++) {
             const struct sub_bitmap *b = &item->parts[i];
             if (b->dw == 0 || b->dh == 0)
                 continue;
-            struct pl_color_space part_color = item->format == SUBBITMAP_BGRA
-                                    ? bgra_overlay_color(p, item, b, src, ref_luma)
-                                    : libass_overlay_color(p, item, src, ref_luma);
-            // Emit pl_overlay per each distinct colorspace run
-            if (start >= 0 && !pl_color_space_equal(&color, &part_color)) {
+            struct pl_color_space part_color =
+                regions ? region_overlay_color(p, item, b, src, ref_luma) :
+                item->format == SUBBITMAP_BGRA ? bgra_overlay_color(p, item, b, src, ref_luma)
+                                               : libass_overlay_color(p, item, src, ref_luma);
+            // Emit pl_overlay per each distinct texture or colorspace run
+            if (start >= 0 && (regions || !pl_color_space_equal(&color, &part_color))) {
                 dup_stereo_parts(p, entry, start, res, div);
-                add_run_overlay(p, state, entry, item, &color, start, coords);
+                add_run_overlay(p, state, entry, tex, item, &color, start, coords);
                 start = -1;
             }
             if (start < 0) {
                 start = entry->num_parts;
                 color = part_color;
+                if (regions)
+                    tex = entry->regions[i]->tex;
             }
             struct pl_overlay_part part = {
                 .src = { b->src_x, b->src_y, b->src_x + b->w, b->src_y + b->h },
@@ -617,8 +1062,17 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
         }
         if (start >= 0) {
             dup_stereo_parts(p, entry, start, res, div);
-            add_run_overlay(p, state, entry, item, &color, start, coords);
+            add_run_overlay(p, state, entry, tex, item, &color, start, coords);
         }
+    }
+
+    for (int n = 0; n < MAX_OSD_PARTS; n++) {
+        if (!has_regions[n])
+            unref_regions(p, &state->entries[n]);
+    }
+    if (!use_hdr_subs && p->hdr_subs.split) {
+        unref_regions(p, &p->hdr_subs.state.entries[0]);
+        reset_hdr_subs(p);
     }
 
     frame->overlays = state->overlays;
@@ -1175,6 +1629,7 @@ static void unmap_frame(pl_gpu gpu, struct pl_frame *frame,
         pl_tex tex = fp->subs.entries[i].tex;
         if (tex)
             MP_TARRAY_APPEND(p, p->sub_tex, p->num_sub_tex, tex);
+        unref_regions(p, &fp->subs.entries[i]);
     }
     for (int i = 0; i < MP_ARRAY_SIZE(fp->el_tex); i++) {
         if (fp->el_tex[i])
@@ -1347,6 +1802,21 @@ static void apply_crop(struct pl_frame *frame, struct mp_rect crop,
         frame->crop.y0 = height - frame->crop.y0;
         frame->crop.y1 = height - frame->crop.y1;
     }
+}
+
+// The hook doesn't know which frame it's used for if there are several, and only
+// can use the position on the screen if the video isn't transformed.
+static bool can_blend_hdr_subs(struct mppl_video *p, const struct mp_image *src,
+                               const struct mp_rect *dst)
+{
+    const struct gl_video_opts *opts = p->opts_cache->opts;
+    int div[2] = {1, 1};
+    if (src)
+        mp_get_3d_side_by_side(src->params.stereo3d, div);
+    return src && !opts->interpolation && !opts->blend_subs && !src->params.rotate &&
+           !src->params.vflip && div[0] == 1 && div[1] == 1 &&
+           dst->x0 < dst->x1 && dst->y0 < dst->y1 &&
+           p->deep_region_fmt && (p->deep_region_fmt->caps & PL_FMT_CAP_BLENDABLE);
 }
 
 enum pl_color_levels mppl_video_get_output_levels(struct mppl_video *p)
@@ -1777,7 +2247,9 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
     update_overlays(p, p->osd_res,
                     (frame->current && opts->blend_subs) ? OSD_DRAW_OSD_ONLY : 0,
                     PL_OVERLAY_COORDS_DST_FRAME, &p->osd_state, &target, frame->current,
-                    frame->current ? frame->current->params.stereo3d : 0, get_ref_luma(p));
+                    frame->current ? frame->current->params.stereo3d : 0, get_ref_luma(p),
+                    can_blend_hdr_subs(p, frame->current, &p->dst) ? &p->dst : NULL);
+    add_hdr_subs_hook(p, &params);
     stats_time_end(p->stats, "osd-update");
     apply_crop(&target, p->dst, swframe->fbo->params.w, swframe->fbo->params.h);
     update_tm_viz(&pars->color_map_params, &target);
@@ -1854,7 +2326,7 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
                     stats_time_start(p->stats, "osd-blend-update");
                     update_overlays(p, res, OSD_DRAW_SUB_ONLY,
                                     rel, &fp->subs, image, mpi,
-                                    mpi->params.stereo3d, get_ref_luma(p));
+                                    mpi->params.stereo3d, get_ref_luma(p), NULL);
                     stats_time_end(p->stats, "osd-blend-update");
                     fp->osd_sync = p->osd_sync;
                 }
@@ -2139,13 +2611,14 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
             ? PL_OVERLAY_COORDS_SRC_CROP : PL_OVERLAY_COORDS_DST_CROP;
         update_overlays(p, res, osd_flags,
                         rel, &fp->subs, &image, mpi,
-                        mpi->params.stereo3d, 0);
+                        mpi->params.stereo3d, 0, NULL);
         fp->osd_sync = 0;
     } else {
         // Disable overlays when blend_subs is disabled
         update_overlays(p, osd, osd_flags, PL_OVERLAY_COORDS_DST_FRAME,
-                        &p->osd_state, &target, mpi,
-                        mpi->params.stereo3d, 0);
+                        &p->osd_state, &target, mpi, mpi->params.stereo3d, 0,
+                        can_blend_hdr_subs(p, mpi, &dst) ? &dst : NULL);
+        add_hdr_subs_hook(p, &params);
         image.num_overlays = 0;
     }
 
@@ -2503,6 +2976,8 @@ void mppl_video_uninit(struct mppl_video *p)
         pl_tex_destroy(p->gpu, &p->osd_state.entries[i].tex);
     for (int i = 0; i < p->num_sub_tex; i++)
         pl_tex_destroy(p->gpu, &p->sub_tex[i]);
+    for (int i = 0; i < p->num_region_tex; i++)
+        pl_tex_destroy(p->gpu, &p->region_tex[i]->tex);
     for (int i = 0; i < p->num_user_hooks; i++)
         pl_mpv_user_shader_destroy(&p->user_hooks[i].hook);
 
@@ -2511,6 +2986,9 @@ void mppl_video_uninit(struct mppl_video *p)
     slot_uninit(p, &p->hwdec);
     slot_uninit(p, &p->el_hwdec);
     ra_hwdec_ctx_uninit(&p->hwdec_ctx);
+    reset_hdr_subs(p);
+    pl_tex_destroy(p->gpu, &p->hdr_subs.tex);
+    pl_renderer_destroy(&p->hdr_subs.rr);
 
     mp_assert(p->num_dr_buffers == 0);
     mp_mutex_destroy(&p->dr_lock);
@@ -2563,6 +3041,10 @@ struct mppl_video *mppl_video_init(struct mp_log *log, struct mpv_global *global
     p->queue = pl_queue_create(p->gpu);
     p->osd_fmt[SUBBITMAP_LIBASS] = pl_find_named_fmt(p->gpu, "r8");
     p->osd_fmt[SUBBITMAP_BGRA] = pl_find_named_fmt(p->gpu, "bgra8");
+    p->osd_fmt[SUBBITMAP_REGIONS] = p->osd_fmt[SUBBITMAP_BGRA];
+    memcpy(p->sub_formats, mp_draw_sub_formats, sizeof(p->sub_formats));
+    p->deep_region_fmt = pl_find_named_fmt(p->gpu, "rgba16");
+    p->sub_formats[SUBBITMAP_REGIONS] = !!p->deep_region_fmt;
     p->osd_sync = 1;
 
     p->pars = pl_options_alloc(p->pllog);

@@ -127,6 +127,8 @@ struct mp_subtitle_opts {
     int sub_hinting;
     int sub_shaper;
     double ass_prune_delay;
+    bool ass_compositor;
+    bool ass_color_glyphs;
     bool ass_justify;
     bool sub_clear_on_seek;
     int teletext_page;

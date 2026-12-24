@@ -2695,6 +2695,37 @@ Subtitles
     ``complex`` is the default. If libass hasn't been compiled against HarfBuzz,
     libass silently reverts to ``simple``.
 
+``--sub-ass-compositor=<yes|no>``
+    Let libass blend ASS subtitles into a few images, instead of drawing a list
+    of masks with one color each (default: no). This is experimental, and has no
+    effect if libass doesn't support it. It works with all VOs, and
+    ``--vo=gpu-next`` only uploads images which have changed.
+
+    Subtitles are blended in their own color space before converting them to the
+    one of the display. Hence, transparent overlapping text can look slightly
+    different if these are not the same.
+
+    The optional script headers ``Color Primaries``, ``Transfer Function``,
+    ``Reference White`` and ``Color Match`` are used as well:
+
+    - If the transfer function is ``PQ`` or ``HLG``, typesetting is converted to
+      the color space of the video, and displayed like the video including tone
+      mapping. On SDR video, it's tone mapped to SDR, assuming a peak of 1000
+      cd/m². Dialogue is always SDR.
+    - Other scripts on HDR video use the declared SDR color space and white
+      level. The latter can be overridden with ``--sub-hdr-peak``.
+    - Other scripts on SDR video are only converted for ``Color Match: Generic``.
+
+    With ``--vo=gpu-next``, typesetting for HDR is blended with HDR video before
+    tone mapping. If ``--interpolation`` or ``--blend-subtitles`` are used, or the
+    video is rotated, it's blended afterwards. Colors of transparent parts then
+    differ, unless the display supports the full brightness of the video.
+
+``--sub-ass-color-glyphs=<yes|no>``
+    Use the colors of fonts, e.g. for emoji (default: yes). This requires
+    ``--sub-ass-compositor``. Not compatible with VSFilter: emoji can use
+    another font than without this option.
+
 ``--sub-ass-prune-delay=<-1|seconds>``
     Set the delay for automatic pruning of events from memory in libass. When
     enabled, subtitle events are removed from memory once their end timestamp is
