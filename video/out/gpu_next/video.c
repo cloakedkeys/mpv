@@ -52,8 +52,17 @@
 #include "sub/osd.h"
 
 
+// Texture for one part of SUBBITMAP_REGIONS. Can be used by several frames.
+struct region_tex {
+    pl_tex tex;
+    uint64_t id_space, id; // see struct sub_bitmap
+    int refs;
+};
+
 struct osd_entry {
     pl_tex tex;
+    struct region_tex **regions; // SUBBITMAP_REGIONS only, one for each part
+    int num_regions;
     struct pl_overlay_part *parts;
     int num_parts;
     int change_id;
@@ -127,8 +136,11 @@ struct mppl_video {
     pl_renderer rr;
     pl_queue queue;
     pl_fmt osd_fmt[SUBBITMAP_COUNT];
+    bool sub_formats[SUBBITMAP_COUNT];
     pl_tex *sub_tex;
     int num_sub_tex;
+    struct region_tex **region_tex; // least recently released first
+    int num_region_tex;
 
     struct mp_rect src, dst;
     struct mp_osd_res osd_res;
@@ -425,6 +437,117 @@ static bool upload_overlay_tex(struct mppl_video *p, struct osd_entry *entry,
     return true;
 }
 
+// Maximum number of textures kept in case they are needed again
+#define MAX_UNUSED_REGIONS 32
+
+static void unref_region(struct mppl_video *p, struct region_tex *region)
+{
+    if (--region->refs)
+        return;
+
+    // Move it to the end
+    for (int n = 0; n < p->num_region_tex; n++) {
+        if (p->region_tex[n] == region) {
+            MP_TARRAY_REMOVE_AT(p->region_tex, p->num_region_tex, n);
+            break;
+        }
+    }
+    MP_TARRAY_APPEND(p, p->region_tex, p->num_region_tex, region);
+
+    int unused = 0;
+    for (int n = p->num_region_tex - 1; n >= 0; n--) {
+        region = p->region_tex[n];
+        if (region->refs || ++unused <= MAX_UNUSED_REGIONS)
+            continue;
+        pl_tex_destroy(p->gpu, &region->tex);
+        talloc_free(region);
+        MP_TARRAY_REMOVE_AT(p->region_tex, p->num_region_tex, n);
+    }
+}
+
+static void unref_regions(struct mppl_video *p, struct osd_entry *entry)
+{
+    for (int n = 0; n < entry->num_regions; n++)
+        unref_region(p, entry->regions[n]);
+    TA_FREEP(&entry->regions);
+    entry->num_regions = 0;
+}
+
+// Returns a new reference, or NULL on failure.
+static struct region_tex *get_region(struct mppl_video *p,
+                                     const struct sub_bitmaps *item,
+                                     const struct sub_bitmap *b)
+{
+    pl_fmt fmt = p->osd_fmt[SUBBITMAP_REGIONS];
+    struct region_tex *region = NULL;
+    for (int n = 0; n < p->num_region_tex; n++) {
+        struct region_tex *cur = p->region_tex[n];
+        if (cur->id == b->id && cur->id_space == item->id_space) {
+            cur->refs++;
+            return cur;
+        }
+        // The exact size is needed, or unrelated pixels are visible at the
+        // edges if the overlay is scaled.
+        if (!region && !cur->refs && cur->tex &&
+            cur->tex->params.w == b->w && cur->tex->params.h == b->h)
+            region = cur;
+    }
+
+    if (!region) {
+        region = talloc_zero(p, struct region_tex);
+        MP_TARRAY_APPEND(p, p->region_tex, p->num_region_tex, region);
+        region->tex = pl_tex_create(p->gpu, &(struct pl_tex_params) {
+            .format = fmt,
+            .w = b->w,
+            .h = b->h,
+            .host_writable = true,
+            .sampleable = true,
+        });
+    }
+    region->refs = 1;
+    region->id = 0; // not valid until uploaded
+
+    struct pl_tex_transfer_params upload_params = {
+        .tex        = region->tex,
+        .row_pitch  = b->stride,
+        .ptr        = b->bitmap,
+    };
+    // Keep the pixels alive until they are fully read.
+    if (p->gpu->limits.callbacks) {
+        upload_params.callback = talloc_free;
+        upload_params.priv = mp_image_new_ref(item->packed);
+    }
+    if (!region->tex || !pl_tex_upload(p->gpu, &upload_params)) {
+        MP_ERR(p, "Failed uploading subtitle texture!\n");
+        talloc_free(upload_params.priv);
+        unref_region(p, region);
+        return NULL;
+    }
+    region->id_space = item->id_space;
+    region->id = b->id;
+    return region;
+}
+
+static bool update_regions(struct mppl_video *p, struct osd_entry *entry,
+                           const struct sub_bitmaps *item)
+{
+    // Add new references first to not lose textures which are still needed.
+    struct osd_entry old = *entry;
+    entry->num_regions = 0;
+    entry->regions = talloc_array(p, struct region_tex *, item->num_parts);
+    bool ok = true;
+    for (int n = 0; n < item->num_parts && ok; n++) {
+        struct region_tex *region = get_region(p, item, &item->parts[n]);
+        if (region) {
+            entry->regions[entry->num_regions++] = region;
+        } else {
+            ok = false;
+        }
+    }
+    unref_regions(p, &old);
+    return ok;
+}
+
 // Duplicate overlay parts for each eye in stereo 3D modes
 static void dup_stereo_parts(struct mppl_video *p, struct osd_entry *entry, int start,
                              struct mp_osd_res res, const int div[2])
@@ -527,7 +650,7 @@ static struct pl_color_space libass_overlay_color(struct mppl_video *p,
 }
 
 static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
-                            const struct osd_entry *entry,
+                            const struct osd_entry *entry, pl_tex tex,
                             const struct sub_bitmaps *item,
                             const struct pl_color_space *color, int start,
                             enum pl_overlay_coords coords)
@@ -535,7 +658,7 @@ static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
     MP_TARRAY_GROW(p, state->overlays, state->num_overlays);
     struct pl_overlay *ol = &state->overlays[state->num_overlays++];
     *ol = (struct pl_overlay) {
-        .tex = entry->tex,
+        .tex = tex,
         .parts = entry->parts + start,
         .num_parts = entry->num_parts - start,
         .color = *color,
@@ -544,6 +667,7 @@ static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
 
     switch (item->format) {
     case SUBBITMAP_BGRA:
+    case SUBBITMAP_REGIONS:
         ol->mode = PL_OVERLAY_NORMAL;
         ol->repr.alpha = PL_ALPHA_PREMULTIPLIED;
         break;
@@ -569,21 +693,26 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
     mp_get_3d_side_by_side(stereo_mode, div);
     res.w /= div[0];
     res.h /= div[1];
-    struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, mp_draw_sub_formats);
+    struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, p->sub_formats);
 
     state->num_overlays = 0;
+    bool has_regions[MAX_OSD_PARTS] = {0};
 
     for (int n = 0; n < subs->num_items; n++) {
         const struct sub_bitmaps *item = subs->items[n];
         if (!item->num_parts || !item->packed)
             continue;
         struct osd_entry *entry = &state->entries[item->render_index];
-        if (!upload_overlay_tex(p, entry, item))
+        bool regions = item->format == SUBBITMAP_REGIONS;
+        has_regions[item->render_index] = regions;
+        if (regions ? !update_regions(p, entry, item) :
+                      !upload_overlay_tex(p, entry, item))
             break;
 
         MP_TARRAY_GROW(p, entry->parts, item->num_parts * div[0] * div[1]);
         entry->num_parts = 0;
         struct pl_color_space color = {0};
+        pl_tex tex = entry->tex;
         int start = -1;
         for (int i = 0; i < item->num_parts; i++) {
             const struct sub_bitmap *b = &item->parts[i];
@@ -592,15 +721,17 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
             struct pl_color_space part_color = item->format == SUBBITMAP_BGRA
                                     ? bgra_overlay_color(p, item, b, src, ref_luma)
                                     : libass_overlay_color(p, item, src, ref_luma);
-            // Emit pl_overlay per each distinct colorspace run
-            if (start >= 0 && !pl_color_space_equal(&color, &part_color)) {
+            // Emit pl_overlay per each distinct texture or colorspace run
+            if (start >= 0 && (regions || !pl_color_space_equal(&color, &part_color))) {
                 dup_stereo_parts(p, entry, start, res, div);
-                add_run_overlay(p, state, entry, item, &color, start, coords);
+                add_run_overlay(p, state, entry, tex, item, &color, start, coords);
                 start = -1;
             }
             if (start < 0) {
                 start = entry->num_parts;
                 color = part_color;
+                if (regions)
+                    tex = entry->regions[i]->tex;
             }
             struct pl_overlay_part part = {
                 .src = { b->src_x, b->src_y, b->src_x + b->w, b->src_y + b->h },
@@ -617,8 +748,13 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
         }
         if (start >= 0) {
             dup_stereo_parts(p, entry, start, res, div);
-            add_run_overlay(p, state, entry, item, &color, start, coords);
+            add_run_overlay(p, state, entry, tex, item, &color, start, coords);
         }
+    }
+
+    for (int n = 0; n < MAX_OSD_PARTS; n++) {
+        if (!has_regions[n])
+            unref_regions(p, &state->entries[n]);
     }
 
     frame->overlays = state->overlays;
@@ -1175,6 +1311,7 @@ static void unmap_frame(pl_gpu gpu, struct pl_frame *frame,
         pl_tex tex = fp->subs.entries[i].tex;
         if (tex)
             MP_TARRAY_APPEND(p, p->sub_tex, p->num_sub_tex, tex);
+        unref_regions(p, &fp->subs.entries[i]);
     }
     for (int i = 0; i < MP_ARRAY_SIZE(fp->el_tex); i++) {
         if (fp->el_tex[i])
@@ -2503,6 +2640,8 @@ void mppl_video_uninit(struct mppl_video *p)
         pl_tex_destroy(p->gpu, &p->osd_state.entries[i].tex);
     for (int i = 0; i < p->num_sub_tex; i++)
         pl_tex_destroy(p->gpu, &p->sub_tex[i]);
+    for (int i = 0; i < p->num_region_tex; i++)
+        pl_tex_destroy(p->gpu, &p->region_tex[i]->tex);
     for (int i = 0; i < p->num_user_hooks; i++)
         pl_mpv_user_shader_destroy(&p->user_hooks[i].hook);
 
@@ -2563,6 +2702,9 @@ struct mppl_video *mppl_video_init(struct mp_log *log, struct mpv_global *global
     p->queue = pl_queue_create(p->gpu);
     p->osd_fmt[SUBBITMAP_LIBASS] = pl_find_named_fmt(p->gpu, "r8");
     p->osd_fmt[SUBBITMAP_BGRA] = pl_find_named_fmt(p->gpu, "bgra8");
+    p->osd_fmt[SUBBITMAP_REGIONS] = p->osd_fmt[SUBBITMAP_BGRA];
+    memcpy(p->sub_formats, mp_draw_sub_formats, sizeof(p->sub_formats));
+    p->sub_formats[SUBBITMAP_REGIONS] = true;
     p->osd_sync = 1;
 
     p->pars = pl_options_alloc(p->pllog);
