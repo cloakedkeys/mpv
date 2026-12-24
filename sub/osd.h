@@ -33,9 +33,9 @@ enum sub_bitmap_format {
     SUBBITMAP_BGRA,     // IMGFMT_BGRA (MSB=A, LSB=B), scaled, premultiplied alpha
     SUBBITMAP_SUBRANDR, // contains `sbr_output_image`s, must be converted to
                         // SUBBITMAP_BGRA during packing
-    SUBBITMAP_REGIONS,  // like SUBBITMAP_BGRA, but never scaled.
-                        // Text, i.e. has the color space of SUBBITMAP_LIBASS.
-                        // Not packed, each part has pixels of its own.
+    SUBBITMAP_REGIONS,  // like SUBBITMAP_BGRA, but never scaled, and optionally
+                        // 16-bit RGBA. Not packed, each part has pixels of its
+                        // own. See sub_bitmaps.region_colors for color spaces.
 
     SUBBITMAP_COUNT
 };
@@ -57,6 +57,7 @@ struct sub_bitmap {
     // SUBBITMAP_REGIONS only: parts with equal id and equal
     // sub_bitmaps.id_space have equal sizes and pixels. Never 0.
     uint64_t id;
+    int region_color; // index in sub_bitmaps.region_colors
 
     union {
         struct {
@@ -75,6 +76,17 @@ struct sub_bitmap {
             bool video_color_space;
         } bgra;
     };
+};
+
+// Color space of parts of SUBBITMAP_REGIONS
+struct sub_region_color {
+    enum {
+        SUB_COLOR_TEXT = 0, // same as SUBBITMAP_LIBASS
+        SUB_COLOR_VIDEO,    // same as the video, including HDR metadata
+        SUB_COLOR_SPACE,    // see space
+    } mode;
+    // For SDR, hdr.max_luma is the preferred white level on HDR video, or 0.
+    struct pl_color_space space;
 };
 
 struct sub_bitmaps {
@@ -102,6 +114,11 @@ struct sub_bitmaps {
     int change_id;  // Incremented on each change (0 is never used)
 
     uint64_t id_space; // see sub_bitmap.id
+
+    // SUBBITMAP_REGIONS only: 16-bit RGBA instead of 8-bit BGRA, and the color
+    // spaces selected by sub_bitmap.region_color
+    bool deep_regions;
+    struct sub_region_color region_colors[2];
 
     bool video_color_space; // True if the bitmap is in video color space
 };

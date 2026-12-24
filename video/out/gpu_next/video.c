@@ -136,6 +136,7 @@ struct mppl_video {
     pl_renderer rr;
     pl_queue queue;
     pl_fmt osd_fmt[SUBBITMAP_COUNT];
+    pl_fmt deep_region_fmt; // see sub_bitmaps.deep_regions
     bool sub_formats[SUBBITMAP_COUNT];
     pl_tex *sub_tex;
     int num_sub_tex;
@@ -478,7 +479,7 @@ static struct region_tex *get_region(struct mppl_video *p,
                                      const struct sub_bitmaps *item,
                                      const struct sub_bitmap *b)
 {
-    pl_fmt fmt = p->osd_fmt[SUBBITMAP_REGIONS];
+    pl_fmt fmt = item->deep_regions ? p->deep_region_fmt : p->osd_fmt[SUBBITMAP_REGIONS];
     struct region_tex *region = NULL;
     for (int n = 0; n < p->num_region_tex; n++) {
         struct region_tex *cur = p->region_tex[n];
@@ -488,7 +489,7 @@ static struct region_tex *get_region(struct mppl_video *p,
         }
         // The exact size is needed, or unrelated pixels are visible at the
         // edges if the overlay is scaled.
-        if (!region && !cur->refs && cur->tex &&
+        if (!region && !cur->refs && cur->tex && cur->tex->params.format == fmt &&
             cur->tex->params.w == b->w && cur->tex->params.h == b->h)
             region = cur;
     }
@@ -649,6 +650,30 @@ static struct pl_color_space libass_overlay_color(struct mppl_video *p,
     return color;
 }
 
+static struct pl_color_space region_overlay_color(struct mppl_video *p,
+                                                  const struct sub_bitmaps *item,
+                                                  const struct sub_bitmap *b,
+                                                  const struct mp_image *src,
+                                                  float ref_luma)
+{
+    const struct sub_region_color *region = &item->region_colors[b->region_color];
+    // Has to be equal to the one of the image, so libplacebo uses the same
+    // tone mapping. This way, colors matching the video still do afterwards.
+    if (region->mode == SUB_COLOR_VIDEO && src)
+        return src->params.color;
+    struct pl_color_space text = libass_overlay_color(p, item, src, ref_luma);
+    if (region->mode != SUB_COLOR_SPACE)
+        return text;
+
+    struct pl_color_space color = region->space;
+    if (!pl_color_transfer_is_hdr(color.transfer)) {
+        bool video_hdr = src && pl_color_transfer_is_hdr(src->params.color.transfer);
+        if (!video_hdr || p->next_opts->sub_hdr_peak || !color.hdr.max_luma)
+            color.hdr = text.hdr;
+    }
+    return color;
+}
+
 static void add_run_overlay(struct mppl_video *p, struct overlay_state *state,
                             const struct osd_entry *entry, pl_tex tex,
                             const struct sub_bitmaps *item,
@@ -718,9 +743,10 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
             const struct sub_bitmap *b = &item->parts[i];
             if (b->dw == 0 || b->dh == 0)
                 continue;
-            struct pl_color_space part_color = item->format == SUBBITMAP_BGRA
-                                    ? bgra_overlay_color(p, item, b, src, ref_luma)
-                                    : libass_overlay_color(p, item, src, ref_luma);
+            struct pl_color_space part_color =
+                regions ? region_overlay_color(p, item, b, src, ref_luma) :
+                item->format == SUBBITMAP_BGRA ? bgra_overlay_color(p, item, b, src, ref_luma)
+                                               : libass_overlay_color(p, item, src, ref_luma);
             // Emit pl_overlay per each distinct texture or colorspace run
             if (start >= 0 && (regions || !pl_color_space_equal(&color, &part_color))) {
                 dup_stereo_parts(p, entry, start, res, div);
@@ -2704,7 +2730,8 @@ struct mppl_video *mppl_video_init(struct mp_log *log, struct mpv_global *global
     p->osd_fmt[SUBBITMAP_BGRA] = pl_find_named_fmt(p->gpu, "bgra8");
     p->osd_fmt[SUBBITMAP_REGIONS] = p->osd_fmt[SUBBITMAP_BGRA];
     memcpy(p->sub_formats, mp_draw_sub_formats, sizeof(p->sub_formats));
-    p->sub_formats[SUBBITMAP_REGIONS] = true;
+    p->deep_region_fmt = pl_find_named_fmt(p->gpu, "rgba16");
+    p->sub_formats[SUBBITMAP_REGIONS] = !!p->deep_region_fmt;
     p->osd_sync = 1;
 
     p->pars = pl_options_alloc(p->pllog);

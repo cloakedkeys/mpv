@@ -2705,6 +2705,20 @@ Subtitles
     one of the display. Hence, transparent overlapping text can look slightly
     different if these are not the same.
 
+    The optional script headers ``Color Primaries``, ``Transfer Function``,
+    ``Reference White`` and ``Color Match`` are used as well:
+
+    - If the transfer function is ``PQ`` or ``HLG``, typesetting is converted to
+      the color space of the video, and displayed like the video including tone
+      mapping. On SDR video, it's clipped to SDR. Dialogue is always SDR.
+    - Other scripts on HDR video use the declared SDR color space and white
+      level. The latter can be overridden with ``--sub-hdr-peak``.
+    - Other scripts on SDR video are only converted for ``Color Match: Generic``.
+
+    With ``--vo=gpu-next``, transparent typesetting is blended after tone mapping.
+    Colors of transparent parts hence differ from blending with the HDR video,
+    unless the display supports the full brightness of the video.
+
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This requires
     ``--sub-ass-compositor``. Not compatible with VSFilter: emoji can use

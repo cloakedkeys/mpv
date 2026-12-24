@@ -48,12 +48,21 @@ struct mangle_matrices {
 };
 
 #if HAVE_ASS_COMPOSITOR
+// Conversion between two color spaces, including the luminance of white
+struct color_map {
+    bool enabled;
+    struct pl_color_space src, dst;
+    pl_matrix3x3 primaries;
+    float gain;
+};
+
 struct compositor_colors {
-    bool mangle;
     struct mangle_matrices matrices;
-    bool map_fonts;
-    struct pl_color_space font_target;
-    pl_matrix3x3 font_primaries;
+    struct {
+        bool mangle;
+        struct color_map script, font;
+    } roles[2]; // ASS_RegionRole
+    struct sub_region_color regions[2];
 };
 #endif
 
@@ -77,6 +86,7 @@ struct sd_ass_priv {
 #if HAVE_ASS_COMPOSITOR
     ASS_Compositor *compositor;
     enum sub_bitmap_format compositor_format;
+    bool compositor_deep;
     uint64_t compositor_id;
     bool colors_configured;
     struct compositor_colors colors;
@@ -776,55 +786,186 @@ static long long find_timestamp(struct sd *sd, double pts)
 #undef END
 
 #if HAVE_ASS_COMPOSITOR
-static void convert_color(float rgb[3], ASS_ColorSource source, void *data)
+static void map_color(const struct color_map *map, float rgb[3])
+{
+    if (!map->enabled)
+        return;
+    pl_color_linearize(&map->src, rgb);
+    pl_matrix3x3_apply(&map->primaries, rgb);
+    for (int n = 0; n < 3; n++)
+        rgb[n] = MPMAX(rgb[n] * map->gain, 0);
+    pl_color_delinearize(&map->dst, rgb);
+}
+
+static void convert_color(float rgb[3], ASS_ColorSource source,
+                          ASS_RegionRole role, void *data)
 {
     struct compositor_colors *c = data;
-    if (source == ASS_COLOR_SCRIPT && c->mangle) {
+    if (source == ASS_COLOR_FONT) {
+        map_color(&c->roles[role].font, rgb);
+        return;
+    }
+    if (c->roles[role].mangle) {
         int color[3];
         for (int n = 0; n < 3; n++)
             color[n] = lrintf(rgb[n] * 255);
         mangle_color(&c->matrices, color);
         for (int n = 0; n < 3; n++)
             rgb[n] = color[n] / 255.0f;
-    } else if (source == ASS_COLOR_FONT && c->map_fonts) {
-        pl_color_linearize(&pl_color_space_srgb, rgb);
-        pl_matrix3x3_apply(&c->font_primaries, rgb);
-        pl_color_delinearize(&c->font_target, rgb);
+    }
+    map_color(&c->roles[role].script, rgb);
+}
+
+static void set_color_map(struct color_map *map, struct pl_color_space src,
+                          struct pl_color_space dst, float gain)
+{
+    // Only the curves matter, luminance is up to the VO
+    src.hdr = dst.hdr = (struct pl_hdr_metadata){0};
+    if (pl_color_space_equal(&src, &dst) && gain == 1)
+        return;
+    if (src.transfer == PL_COLOR_TRC_HLG) {
+        // Some versions of libplacebo return much smaller values here than
+        // pl_color_delinearize() expects. White is 75% according to BT.2408.
+        float ref[3] = {0.75, 0.75, 0.75};
+        pl_color_linearize(&src, ref);
+        gain /= ref[0];
+    }
+    *map = (struct color_map){
+        .enabled = true,
+        .src = src,
+        .dst = dst,
+        .primaries = pl_get_color_mapping_matrix(pl_raw_primaries_get(src.primaries),
+                                                 pl_raw_primaries_get(dst.primaries),
+                                                 PL_INTENT_RELATIVE_COLORIMETRIC),
+        .gain = gain,
+    };
+}
+
+// What the headers of the script declare, 0 for anything unspecified.
+static struct pl_color_space get_script_color(const ASS_Track *track)
+{
+    static const enum pl_color_primaries primaries[] = {
+        [ASS_PRIMARIES_BT709]       = PL_COLOR_PRIM_BT_709,
+        [ASS_PRIMARIES_BT2020]      = PL_COLOR_PRIM_BT_2020,
+        [ASS_PRIMARIES_DISPLAY_P3]  = PL_COLOR_PRIM_DISPLAY_P3,
+        [ASS_PRIMARIES_BT601_525]   = PL_COLOR_PRIM_BT_601_525,
+        [ASS_PRIMARIES_BT601_625]   = PL_COLOR_PRIM_BT_601_625,
+    };
+    static const enum pl_color_transfer transfers[] = {
+        [ASS_TRANSFER_SDR]      = PL_COLOR_TRC_BT_1886,
+        [ASS_TRANSFER_BT1886]   = PL_COLOR_TRC_BT_1886,
+        [ASS_TRANSFER_SRGB]     = PL_COLOR_TRC_SRGB,
+        [ASS_TRANSFER_PQ]       = PL_COLOR_TRC_PQ,
+        [ASS_TRANSFER_HLG]      = PL_COLOR_TRC_HLG,
+        [ASS_TRANSFER_LINEAR]   = PL_COLOR_TRC_LINEAR,
+    };
+    struct pl_color_space color = { .hdr.max_luma = track->ReferenceWhite };
+    if (track->ColorPrimaries < MP_ARRAY_SIZE(primaries))
+        color.primaries = primaries[track->ColorPrimaries];
+    if (track->TransferFunction < MP_ARRAY_SIZE(transfers))
+        color.transfer = transfers[track->TransferFunction];
+    return color;
+}
+
+// Whether typesetting was made for HDR, i.e. isn't displayed like regular text.
+static bool is_hdr_script(const ASS_Track *track)
+{
+    return pl_color_transfer_is_hdr(get_script_color(track).transfer);
+}
+
+static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole role)
+{
+    struct sd_ass_priv *ctx = sd->priv;
+    struct compositor_colors *c = &ctx->colors;
+    struct sub_region_color *region = &c->regions[role];
+    struct color_map *script_map = &c->roles[role].script;
+    struct color_map *font_map = &c->roles[role].font;
+
+    struct pl_color_space video = {
+        .primaries = ctx->video_params.color.primaries,
+        .transfer = ctx->video_params.color.transfer,
+    };
+    bool video_known = video.primaries && video.transfer;
+    bool video_hdr = pl_color_transfer_is_hdr(video.transfer);
+    bool regions = ctx->compositor_format == SUBBITMAP_REGIONS;
+    struct pl_color_space script = get_script_color(track);
+    // The gain is only needed between SDR and HDR
+    float white = script.hdr.max_luma ? script.hdr.max_luma / PL_COLOR_SDR_WHITE : 1;
+
+    if (is_hdr_script(track)) {
+        // Dialogue is always SDR. On SDR video, it's the same as in SDR scripts.
+        if (role == ASS_ROLE_DIALOGUE) {
+            if (video_hdr) {
+                region->mode = SUB_COLOR_SPACE;
+                region->space = pl_color_space_srgb;
+                region->space.hdr.max_luma = script.hdr.max_luma;
+            } else if (regions && video_known) {
+                set_color_map(font_map, pl_color_space_srgb, video, 1);
+            }
+            return;
+        }
+        // Convert typesetting to the color space of the video, so that it's
+        // processed like the video. Highlights are clipped if that is SDR.
+        if (!script.primaries)
+            script.primaries = PL_COLOR_PRIM_BT_2020;
+        // There is no old VSFilter to be compatible with without the header
+        if (video_hdr && track->YCbCrMatrix != YCBCR_DEFAULT)
+            c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
+        if (regions && video_known) {
+            set_color_map(script_map, script, video, video_hdr ? 1 : 1 / white);
+            set_color_map(font_map, pl_color_space_srgb, video, video_hdr ? white : 1);
+            if (video_hdr)
+                region->mode = SUB_COLOR_VIDEO;
+        } else {
+            set_color_map(script_map, script, pl_color_space_srgb, 1 / white);
+        }
+        return;
+    }
+
+    bool declared = script.primaries || script.transfer || script.hdr.max_luma;
+    if (!script.primaries)
+        script.primaries = PL_COLOR_PRIM_BT_709;
+    if (!script.transfer)
+        script.transfer = PL_COLOR_TRC_SRGB;
+
+    if (track->ColorMatch == ASS_COLOR_MATCH_GENERIC && !video_hdr) {
+        // Convert explicitly, as libplacebo doesn't clip colors out of gamut.
+        // Other VOs expect sRGB.
+        struct pl_color_space dst = regions && video_known ? video : pl_color_space_srgb;
+        set_color_map(script_map, script, dst, 1);
+        set_color_map(font_map, pl_color_space_srgb, dst, 1);
+        return;
+    }
+
+    // Never convert colors of other SDR scripts on SDR video because of
+    // headers, as they are supposed to match the video.
+    c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
+    if (video_hdr) {
+        if (regions && declared) {
+            region->mode = SUB_COLOR_SPACE;
+            region->space = script;
+            set_color_map(font_map, pl_color_space_srgb, script, 1);
+        }
+    } else if (regions && video_known) {
+        set_color_map(font_map, pl_color_space_srgb, video, 1);
     }
 }
 
 // VOs assume that subtitles use the color space of SDR video if
 // sub_bitmaps.video_color_space is set. This is right for colors from the ASS
 // file only, so convert those from fonts to it.
-static void configure_colors(struct sd *sd, bool video_color_space)
+static void configure_colors(struct sd *sd, const ASS_Track *track, bool video_color_space)
 {
     struct sd_ass_priv *ctx = sd->priv;
     struct compositor_colors *c = &ctx->colors;
     *c = (struct compositor_colors){0};
-
-    if (video_color_space) {
-        c->mangle = get_mangle_matrices(sd, &c->matrices);
-
-        struct pl_color_space video = {
-            .primaries = ctx->video_params.color.primaries,
-            .transfer = ctx->video_params.color.transfer,
-        };
-        if (ctx->compositor_format == SUBBITMAP_REGIONS &&
-            video.primaries && video.transfer &&
-            !pl_color_transfer_is_hdr(video.transfer) &&
-            !pl_color_space_equal(&video, &pl_color_space_srgb))
-        {
-            c->map_fonts = true;
-            c->font_target = video;
-            c->font_primaries = pl_get_color_mapping_matrix(
-                pl_raw_primaries_get(PL_COLOR_PRIM_BT_709),
-                pl_raw_primaries_get(video.primaries),
-                PL_INTENT_RELATIVE_COLORIMETRIC);
-        }
+    bool convert = false;
+    for (int role = 0; video_color_space && role < MP_ARRAY_SIZE(c->roles); role++) {
+        configure_role(sd, track, role);
+        convert |= c->roles[role].mangle || c->roles[role].script.enabled ||
+                   c->roles[role].font.enabled;
     }
-
-    ass_compositor_set_color_func(ctx->compositor,
-                                  c->mangle || c->map_fonts ? convert_color : NULL, c);
+    ass_compositor_set_color_func(ctx->compositor, convert ? convert_color : NULL, c);
     ctx->colors_configured = true;
 }
 
@@ -843,10 +984,17 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
     if (format != SUBBITMAP_REGIONS)
         format = SUBBITMAP_BGRA;
 
+    // 8 bits aren't enough for blending with PQ
+    bool deep = format == SUBBITMAP_REGIONS && video_color_space && is_hdr_script(track) &&
+                pl_color_transfer_is_hdr(ctx->video_params.color.transfer);
+    if (ctx->compositor && ctx->compositor_deep != deep)
+        destroy_compositor(ctx);
     if (!ctx->compositor) {
-        ctx->compositor = ass_compositor_new(ctx->ass_renderer, ASS_PIXFMT_BGRA8);
+        ctx->compositor = ass_compositor_new(ctx->ass_renderer,
+                                             deep ? ASS_PIXFMT_RGBA16 : ASS_PIXFMT_BGRA8);
         if (!ctx->compositor)
             return NULL;
+        ctx->compositor_deep = deep;
         ctx->compositor_format = SUBBITMAP_EMPTY;
         ctx->compositor_id = atomic_fetch_add(&last_id, 1) + 1;
     }
@@ -856,7 +1004,7 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         ctx->colors_configured = false;
     }
     if (!ctx->colors_configured)
-        configure_colors(sd, video_color_space);
+        configure_colors(sd, track, video_color_space);
 
     int changed;
     const ASS_Frame *frame = ass_compositor_render(ctx->compositor, track, ts, &changed);
@@ -872,6 +1020,8 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         .id_space = ctx->compositor_id,
         // Other VOs don't expect SUBBITMAP_BGRA to be text in this color space.
         .video_color_space = video_color_space && format == SUBBITMAP_REGIONS,
+        .deep_regions = deep,
+        .region_colors = { ctx->colors.regions[0], ctx->colors.regions[1] },
     };
     for (const ASS_Region *r = frame->regions; r; r = r->next) {
         MP_TARRAY_APPEND(ctx, ctx->regions, imgs.num_parts, (struct sub_bitmap) {
@@ -881,6 +1031,7 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
             .x = r->dst_x, .y = r->dst_y,
             .dw = r->w, .dh = r->h,
             .id = r->id,
+            .region_color = r->role,
         });
     }
     imgs.parts = ctx->regions;
