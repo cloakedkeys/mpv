@@ -1,0 +1,1526 @@
+[   0.001][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 24 2026 14:53:33
+[   0.001][v][cplayer] libplacebo version: v7.387.0 (v7.387.0)
+[   0.001][v][cplayer] FFmpeg version: 8.0.1-3ubuntu2
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      62.11.100
+[   0.001][v][cplayer]    libavdevice     62.1.100
+[   0.001][v][cplayer]    libavfilter     11.4.100
+[   0.001][v][cplayer]    libavformat     62.3.100
+[   0.001][v][cplayer]    libavutil       60.8.100
+[   0.001][v][cplayer]    libswresample   6.1.100
+[   0.001][v][cplayer]    libswscale      9.1.100
+[   0.001][v][cplayer] Configuration: -Dlua=luajit -Dx11=enabled -Dprefix=/home/user/mpv-lab/prefix -Dlibdir=lib -Dbuildtype=release
+[   0.001][v][cplayer] List of enabled features: alsa build-date clone cplugins dmabuf-interop-gl dvbin egl egl-x11 ffmpeg gl glibc-thread-name glob glob-posix gpl iconv lcms2 libass libavdevice libdl libplacebo linux-fstatfs luajit memrchr pipe2 posix posix-shm ppoll pr-set-timerslack pthread-condattr-setclock pulse vaapi vaapi-x11 vdpau vector vk-khr-display vt.h vulkan x11 x11-clipboard xv zlib
+[   0.001][v][cplayer] Command line options: '--no-config' '--vo=gpu-next' '--gpu-api=vulkan' '--gpu-sw=yes' '--geometry=1280x720' '--sub-file=test.ass' '--pause' '--gpu-debug' '--log-file=flipped-yes.txt' '--blend-subtitles=yes' 'flipped.mp4'
+[   0.001][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 24 2026 14:53:33
+[   0.001][v][cplayer] libplacebo version: v7.387.0 (v7.387.0)
+[   0.001][v][cplayer] FFmpeg version: 8.0.1-3ubuntu2
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      62.11.100
+[   0.001][v][cplayer]    libavdevice     62.1.100
+[   0.001][v][cplayer]    libavfilter     11.4.100
+[   0.001][v][cplayer]    libavformat     62.3.100
+[   0.001][v][cplayer]    libavutil       60.8.100
+[   0.001][v][cplayer]    libswresample   6.1.100
+[   0.001][v][cplayer]    libswscale      9.1.100
+[   0.001][v][cplayer] Configuration: -Dlua=luajit -Dx11=enabled -Dprefix=/home/user/mpv-lab/prefix -Dlibdir=lib -Dbuildtype=release
+[   0.001][v][cplayer] List of enabled features: alsa build-date clone cplugins dmabuf-interop-gl dvbin egl egl-x11 ffmpeg gl glibc-thread-name glob glob-posix gpl iconv lcms2 libass libavdevice libdl libplacebo linux-fstatfs luajit memrchr pipe2 posix posix-shm ppoll pr-set-timerslack pthread-condattr-setclock pulse vaapi vaapi-x11 vdpau vector vk-khr-display vt.h vulkan x11 x11-clipboard xv zlib
+[   0.001][d][global] home path: '' -> '-'
+[   0.001][d][global] user path: '~~home/' -> ''
+[   0.001][d][global] user path: '~~old_home/' -> ''
+[   0.001][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.001][v][cplayer] Setting option 'vo' = 'gpu-next' (flags = 8)
+[   0.001][v][cplayer] Setting option 'gpu-api' = 'vulkan' (flags = 8)
+[   0.001][v][cplayer] Setting option 'gpu-sw' = 'yes' (flags = 8)
+[   0.001][v][cplayer] Setting option 'geometry' = '1280x720' (flags = 8)
+[   0.001][v][cplayer] Setting option 'sub-files-append' = 'test.ass' (flags = 8)
+[   0.001][v][cplayer] Setting option 'pause' = '' (flags = 8)
+[   0.001][v][cplayer] Setting option 'gpu-debug' = '' (flags = 8)
+[   0.001][v][cplayer] Setting option 'log-file' = 'flipped-yes.txt' (flags = 8)
+[   0.001][v][cplayer] Setting option 'blend-subtitles' = 'yes' (flags = 8)
+[   0.001][d][osc] Loading lua script @osc.lua...
+[   0.001][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.002][d][stats] Loading lua script @stats.lua...
+[   0.002][d][console] Loading lua script @console.lua...
+[   0.002][d][osc] loading mp.defaults
+[   0.002][d][ytdl_hook] loading mp.defaults
+[   0.002][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.002][d][stats] loading mp.defaults
+[   0.002][d][select] Loading lua script @select.lua...
+[   0.002][d][console] loading mp.defaults
+[   0.002][d][positioning] Loading lua script @positioning.lua...
+[   0.002][d][select] loading mp.defaults
+[   0.002][d][auto_profiles] loading mp.defaults
+[   0.002][d][commands] Loading lua script @commands.lua...
+[   0.002][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.002][d][osc] loading @osc.lua
+[   0.002][d][console] loading @console.lua
+[   0.002][d][context_menu] Loading lua script @context_menu.lua...
+[   0.002][d][stats] loading @stats.lua
+[   0.002][v][clipboard/x11] Stopping init due to suspected wayland environment
+[   0.002][v][clipboard] Initialized vo clipboard backend.
+[   0.003][d][positioning] loading mp.defaults
+[   0.003][d][context_menu] loading mp.defaults
+[   0.003][d][select] loading @select.lua
+[   0.003][d][auto_profiles] loading @auto_profiles.lua
+[   0.003][d][commands] loading mp.defaults
+[   0.003][v][cplayer] Waiting for scripts...
+[   0.003][d][ytdl_hook] reading options for ytdl_hook
+[   0.003][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.003][d][positioning] loading @positioning.lua
+[   0.003][d][context_menu] loading @context_menu.lua
+[   0.004][d][commands] loading @commands.lua
+[   0.004][d][positioning] reading options for positioning
+[   0.004][d][positioning] script-opts/positioning.conf not found.
+[   0.004][d][context_menu] reading options for context_menu
+[   0.004][d][context_menu] script-opts/context_menu.conf not found.
+[   0.004][d][select] reading options for select
+[   0.004][d][select] script-opts/select.conf not found.
+[   0.004][d][commands] reading options for commands
+[   0.004][d][commands] script-opts/commands.conf not found.
+[   0.004][d][stats] reading options for stats
+[   0.004][d][stats] script-opts/stats.conf not found.
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.004][d][console] reading options for console
+[   0.004][d][console] script-opts/console.conf not found.
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.005][d][auto_profiles] Destroying client handle...
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="showhide", contents="mouse_move script-binding osc/__keybinding1\nmouse_leave script-binding osc/__keybinding2\n", flags="force"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="showhide_wc", contents="mouse_move script-binding osc/__keybinding3\nmouse_leave script-binding osc/__keybinding4\n", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide_wc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input", contents="mbtn_left script-binding osc/__keybinding5\nmbtn_mid script-binding osc/__keybinding6\nmbtn_right script-binding osc/__keybinding7\nshift+mbtn_left script-binding osc/__keybinding8\nwheel_up script-binding osc/__keybinding9\nwheel_down script-binding osc/__keybinding10\nmbtn_left_dbl ignore\nshift+mbtn_left_dbl ignore\nmbtn_right_dbl ignore\n", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input", flags=""]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="window-controls", contents="mbtn_left script-binding osc/__keybinding11\n", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="window-controls", flags=""]
+[   0.008][d][osc] reading options for osc
+[   0.008][d][osc] script-opts/osc.conf not found.
+[   0.008][v][cplayer] Set property: user-data/osc/visibility="auto" -> 1
+[   0.008][d][cplayer] Run command: disable-section, flags=64, args=[name="input"]
+[   0.008][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls"]
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.009][v][cplayer] Done loading scripts.
+[   0.009][d][global] state path: 'watch_later' -> '-'
+[   0.009][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.009][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.009][d][global] state path: 'watch_later' -> '-'
+[   0.009][v][cplayer] Running hook: auto_profiles/on_load
+[   0.009][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.009][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.010][v][ytdl_hook] playlist hook
+[   0.010][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.010][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.010][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.010][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.010][d][osc] osc_init
+[   0.010][v][file] Opening /tmp/mpvbug/flipped.mp4
+[   0.010][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.010][d][file] Stream opened successfully.
+[   0.010][v][demux] Trying demuxers for level=normal.
+[   0.010][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.010][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.010][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.010][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.010][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.010][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.010][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.010][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.011][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.011][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.011][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.011][d][osd/libass] ASS library version: 0x1705001 (runtime 0x1705001)
+[   0.011][v][lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+[   0.011][v][osd/libass] libass API version: 0x1705001
+[   0.011][v][osd/libass] libass source: meson, commit: failed to determine (>= 0.17.5)
+[   0.011][v][file] stream level seek from 131072 to 3499402
+[   0.011][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.3.2 (COMPLEX)
+[   0.011][v][osd/libass] Setting up fonts...
+[   0.011][v][demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+[   0.011][v][cplayer] Opening done: /tmp/mpvbug/flipped.mp4
+[   0.018][v][osd/libass] Using font provider fontconfig
+[   0.018][v][osd/libass] Done.
+[   0.018][d][osc] osc_init
+[   0.018][v][file] Opening test.ass
+[   0.018][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.018][d][file] Stream opened successfully.
+[   0.018][v][demux] Trying demuxers for level=normal.
+[   0.018][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.019][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.019][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.019][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.019][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.019][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.019][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.019][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.019][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.019][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.019][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.019][v][lavf] Found 'ass' at score=100 size=271.
+[   0.019][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.019][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.019][v][lavf] avformat_find_stream_info() finished after 271 bytes.
+[   0.019][v][lavf] demuxer read all data; closing stream
+[   0.019][v][demux] Detected file format: ass (libavformat)
+[   0.019][v][find_files] Loading external files in /tmp/mpvbug/
+[   0.019][d][cplayer] Run command: define-section, flags=64, args=[name="input_osc", contents="", flags="default"]
+[   0.019][d][cplayer] Run command: enable-section, flags=64, args=[name="input_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.019][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_osc", contents="", flags="force"]
+[   0.019][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.019][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.019][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.019][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.019][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.019][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.019][v][lavf] select track 0
+[   0.019][v][lavf] select track 0
+[   0.019][v][lavf] refresh track 0 (sub)
+[   0.019][v][lavf] refresh seek to -10.000000
+[   0.019][i][cplayer] ● Video  --vid=1  (h264 1280x720 25 fps 2799 kbps) [default]
+[   0.019][i][cplayer] ● Subs   --sid=1  'test.ass' (ass) [external]
+[   0.020][v][vo/gpu-next] Probing for best GPU context.
+[   0.020][v][vo/gpu-next/vulkan] Initializing GPU context 'x11vk'
+[   0.020][v][vo/gpu-next/libplacebo] Initialized libplacebo v7.387.0 (v7.387.0) (API v387)
+[   0.020][d][vo/gpu-next/libplacebo] Available instance version: 1.4.341
+[   0.020][d][vo/gpu-next/libplacebo] Spent 0.288 ms enumerating instance layers
+[   0.020][d][vo/gpu-next/libplacebo] Available layers:
+[   0.020][d][vo/gpu-next/libplacebo]     VK_LAYER_MESA_anti_lag (v1.4.303)
+[   0.020][d][vo/gpu-next/libplacebo]     VK_LAYER_MESA_device_select (v1.4.303)
+[   0.020][d][vo/gpu-next/libplacebo]     VK_LAYER_MESA_overlay (v1.4.303)
+[   0.020][d][vo/gpu-next/libplacebo]     VK_LAYER_INTEL_nullhw (v1.1.73)
+[   0.020][d][vo/gpu-next/libplacebo]     VK_LAYER_MESA_screenshot (v1.4.303)
+[   0.020][v][vo/gpu-next/libplacebo] API debugging requested but no debug meta layers present... ignoring
+[   0.037][v][vo/gpu-next/libplacebo] Spent 16.398 ms enumerating instance extensions
+[   0.037][d][vo/gpu-next/libplacebo] Available instance extensions:
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_device_group_creation
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_external_fence_capabilities
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_external_memory_capabilities
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_external_semaphore_capabilities
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_get_physical_device_properties2
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_get_surface_capabilities2
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_surface
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_surface_maintenance1
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_surface_protected_capabilities
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_wayland_surface
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_xcb_surface
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_xlib_surface
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_debug_report
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_debug_utils
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_headless_surface
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_surface_maintenance1
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_swapchain_colorspace
+[   0.037][d][vo/gpu-next/libplacebo]     VK_KHR_portability_enumeration
+[   0.037][d][vo/gpu-next/libplacebo]     VK_LUNARG_direct_driver_loading
+[   0.037][d][vo/gpu-next/libplacebo]     VK_EXT_layer_settings
+[   0.037][v][vo/gpu-next/libplacebo] Creating vulkan instance with extensions:
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_surface
+[   0.037][v][vo/gpu-next/libplacebo]     VK_EXT_swapchain_colorspace
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_get_surface_capabilities2
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_surface_maintenance1
+[   0.037][v][vo/gpu-next/libplacebo]     VK_EXT_surface_maintenance1
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_portability_enumeration
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_surface
+[   0.037][v][vo/gpu-next/libplacebo]     VK_KHR_xlib_surface
+[   0.037][d][vo/gpu-next/libplacebo] Spent 0.383 ms creating vulkan instance
+[   0.037][v][vo/gpu-next/x11] X11 opening display: :101
+[   0.038][d][vo/gpu-next/x11] X11 running at 1280x720 (":101" => remote display)
+[   0.039][d][vo/gpu-next/x11] Unknown wm type...
+[   0.039][v][vo/gpu-next/x11] Display 0 (screen): [0, 0, 1280, 720] @ -nan FPS
+[   0.039][v][vo/gpu-next/x11] Current display FPS: -nan
+[   0.040][v][vo/gpu-next/x11] The XPresent extension was found.
+[   0.040][v][vo/gpu-next/x11] XPresent disabled.
+[   0.041][v][vo/gpu-next/libplacebo] Probing for vulkan devices:
+[   0.043][d][vo/gpu-next/libplacebo] Spent 1.770 ms enumerating physical devices
+[   0.043][v][vo/gpu-next/libplacebo]     GPU 0: llvmpipe (LLVM 21.1.8, 256 bits) v1.4.335 (software)
+[   0.043][v][vo/gpu-next/libplacebo]            uuid: 6D:65:73:61:32:36:2E:30:2E:38:2D:31:75:62:75:00
+[   0.044][v][vo/gpu-next/libplacebo] Vulkan device properties:
+[   0.044][v][vo/gpu-next/libplacebo]     Device Name: llvmpipe (LLVM 21.1.8, 256 bits)
+[   0.044][v][vo/gpu-next/libplacebo]     Device ID: 10005:0
+[   0.044][v][vo/gpu-next/libplacebo]     Device UUID: 6D:65:73:61:32:36:2E:30:2E:38:2D:31:75:62:75:00
+[   0.044][v][vo/gpu-next/libplacebo]     Driver version: 6800008
+[   0.044][v][vo/gpu-next/libplacebo]     API version: 1.4.335
+[   0.044][v][vo/gpu-next/libplacebo]     Driver ID: VK_DRIVER_ID_MESA_LLVMPIPE
+[   0.044][v][vo/gpu-next/libplacebo]     Driver name: llvmpipe
+[   0.044][v][vo/gpu-next/libplacebo]     Driver info: Mesa 26.0.8-1ubuntu0.3 (LLVM 21.1.8)
+[   0.044][v][vo/gpu-next/libplacebo]     Conformance version: 1.3.1.1
+[   0.044][v][vo/gpu-next/libplacebo]     Driver UUID: 6C:6C:76:6D:70:69:70:65:55:55:49:44:00:00:00:00
+[   0.044][d][vo/gpu-next/libplacebo] Queue families supported by device:
+[   0.044][d][vo/gpu-next/libplacebo]     0: flags 0xf num 1
+[   0.044][d][vo/gpu-next/libplacebo] Using graphics queue 0
+[   0.044][d][vo/gpu-next/libplacebo] Spent 0.006 ms enumerating device extensions
+[   0.044][d][vo/gpu-next/libplacebo] Available device extensions:
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_8bit_storage
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_16bit_storage
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_acceleration_structure
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_bind_memory2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_buffer_device_address
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_compute_shader_derivatives
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_cooperative_matrix
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_copy_commands2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_copy_memory_indirect
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_create_renderpass2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_dedicated_allocation
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_deferred_host_operations
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_depth_stencil_resolve
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_descriptor_update_template
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_device_group
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_draw_indirect_count
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_driver_properties
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_dynamic_rendering
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_dynamic_rendering_local_read
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_external_fence
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_external_memory
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_external_memory_fd
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_external_semaphore
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_format_feature_flags2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_get_memory_requirements2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_global_priority
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_image_format_list
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_imageless_framebuffer
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_incremental_present
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_index_type_uint8
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_line_rasterization
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_load_store_op_none
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance1
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance3
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance4
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance5
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance6
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance7
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance8
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance9
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_maintenance10
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_map_memory2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_multiview
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_pipeline_library
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_push_descriptor
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_ray_query
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_ray_tracing_maintenance1
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_ray_tracing_pipeline
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_ray_tracing_position_fetch
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_relaxed_block_layout
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_robustness2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_sampler_mirror_clamp_to_edge
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_sampler_ycbcr_conversion
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_separate_depth_stencil_layouts
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_atomic_int64
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_clock
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_draw_parameters
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_expect_assume
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_float16_int8
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_float_controls
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_float_controls2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_integer_dot_product
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_maximal_reconvergence
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_non_semantic_info
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_quad_control
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_relaxed_extended_instruction
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_subgroup_extended_types
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_subgroup_rotate
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_shader_terminate_invocation
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_spirv_1_4
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_storage_buffer_storage_class
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_swapchain
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_swapchain_maintenance1
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_swapchain_mutable_format
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_synchronization2
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_timeline_semaphore
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_unified_image_layouts
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_uniform_buffer_standard_layout
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_variable_pointers
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_vertex_attribute_divisor
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_vulkan_memory_model
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_workgroup_memory_explicit_layout
+[   0.044][d][vo/gpu-next/libplacebo]     VK_KHR_zero_initialize_workgroup_memory
+[   0.044][d][vo/gpu-next/libplacebo]     VK_EXT_4444_formats
+[   0.044][d][vo/gpu-next/libplacebo]     VK_EXT_attachment_feedback_loop_dynamic_state
+[   0.044][d][vo/gpu-next/libplacebo]     VK_EXT_attachment_feedback_loop_layout
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_border_color_swizzle
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_calibrated_timestamps
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_color_write_enable
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_conditional_rendering
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_custom_border_color
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_depth_bias_control
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_depth_clip_control
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_depth_clip_enable
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_depth_range_unrestricted
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_descriptor_buffer
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_descriptor_indexing
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_device_generated_commands
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_dynamic_rendering_unused_attachments
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_extended_dynamic_state
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_extended_dynamic_state2
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_extended_dynamic_state3
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_external_memory_dma_buf
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_external_memory_host
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_fragment_shader_interlock
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_global_priority
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_global_priority_query
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_graphics_pipeline_library
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_hdr_metadata
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_host_image_copy
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_host_query_reset
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_image_2d_view_of_3d
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_image_robustness
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_image_sliced_view_of_3d
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_index_type_uint8
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_inline_uniform_block
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_legacy_vertex_attributes
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_line_rasterization
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_load_store_op_none
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_memory_budget
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_memory_priority
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_mesh_shader
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_multi_draw
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_multisampled_render_to_single_sampled
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_mutable_descriptor_type
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_nested_command_buffer
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_non_seamless_cube_map
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pageable_device_local_memory
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pipeline_creation_cache_control
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pipeline_creation_feedback
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pipeline_library_group_handles
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pipeline_protected_access
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_pipeline_robustness
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_post_depth_coverage
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_primitive_topology_list_restart
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_primitives_generated_query
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_private_data
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_provoking_vertex
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_queue_family_foreign
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_rasterization_order_attachment_access
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_robustness2
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_sample_locations
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_sampler_filter_minmax
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_scalar_block_layout
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_separate_stencil_usage
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_atomic_float
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_atomic_float2
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_demote_to_helper_invocation
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_image_atomic_int64
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_object
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_replicated_composites
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_stencil_export
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_subgroup_ballot
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_subgroup_vote
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_shader_viewport_index_layer
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_subgroup_size_control
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_swapchain_maintenance1
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_texel_buffer_alignment
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_tooling_info
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_transform_feedback
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_vertex_attribute_divisor
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_vertex_input_dynamic_state
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_ycbcr_2plane_444_formats
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_ycbcr_image_arrays
+[   0.045][d][vo/gpu-next/libplacebo]     VK_EXT_zero_initialize_device_memory
+[   0.045][d][vo/gpu-next/libplacebo]     VK_AMDX_shader_enqueue
+[   0.045][d][vo/gpu-next/libplacebo]     VK_ANDROID_external_memory_android_hardware_buffer
+[   0.045][d][vo/gpu-next/libplacebo]     VK_ARM_rasterization_order_attachment_access
+[   0.045][d][vo/gpu-next/libplacebo]     VK_GOOGLE_decorate_string
+[   0.045][d][vo/gpu-next/libplacebo]     VK_GOOGLE_hlsl_functionality1
+[   0.045][d][vo/gpu-next/libplacebo]     VK_GOOGLE_user_type
+[   0.045][v][vo/gpu-next/libplacebo] Creating vulkan device with extensions:
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_swapchain
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_swapchain
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_external_memory_fd
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_external_memory_dma_buf
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_external_memory_host
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_hdr_metadata
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_swapchain_maintenance1
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_swapchain_maintenance1
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_descriptor_buffer
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_shader_atomic_float
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_shader_replicated_composites
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_cooperative_matrix
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_dynamic_rendering
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_shader_expect_assume
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_shader_maximal_reconvergence
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_shader_relaxed_extended_instruction
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_shader_subgroup_rotate
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_workgroup_memory_explicit_layout
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_zero_initialize_workgroup_memory
+[   0.045][v][vo/gpu-next/libplacebo]     VK_EXT_zero_initialize_device_memory
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_maintenance9
+[   0.045][v][vo/gpu-next/libplacebo]     VK_KHR_unified_image_layouts
+[   0.056][v][vo/gpu-next/libplacebo] Spent 11.336 ms creating vulkan device
+[   0.056][v][vo/gpu-next/libplacebo] Memory heaps supported by device:
+[   0.056][v][vo/gpu-next/libplacebo]     0: flags 0x1 size   23G
+[   0.056][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.056][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.056][v][vo/gpu-next/libplacebo] Memory summary:     0 used     0 res     0 alloc, efficiency 100.00%, utilization 100.00%, max page: 1501M
+[   0.056][v][vo/gpu-next/libplacebo] shaderc SPIR-V version 1.6 rev 1
+[   0.056][v][vo/gpu-next/libplacebo] Initialized SPIR-V compiler 'shaderc'
+[   0.056][d][vo/gpu-next/libplacebo] Handle type VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT (0x10) is not exportable
+[   0.056][d][vo/gpu-next/libplacebo] Handle type VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT (0x8) is not exportable
+[   0.056][d][vo/gpu-next/libplacebo] Handle type VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT (0x10) is not exportable
+[   0.056][d][vo/gpu-next/libplacebo] Tex caps for VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT (0x8) unsupported: no DRM modifiers
+[   0.056][d][vo/gpu-next/libplacebo] Tex caps for VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT (0x8) unsupported: no DRM modifiers
+[   0.056][d][vo/gpu-next/libplacebo] Minimum texel alignment: 48
+[   0.057][v][vo/gpu-next/libplacebo] GPU information:
+[   0.057][v][vo/gpu-next/libplacebo]     GLSL version: 450 (vulkan)
+[   0.057][v][vo/gpu-next/libplacebo]       max_shmem_size:            32768
+[   0.057][v][vo/gpu-next/libplacebo]       max_group_threads:         1024
+[   0.057][v][vo/gpu-next/libplacebo]       max_group_size[0]:         1024
+[   0.057][v][vo/gpu-next/libplacebo]       max_group_size[1]:         1024
+[   0.057][v][vo/gpu-next/libplacebo]       max_group_size[2]:         1024
+[   0.057][v][vo/gpu-next/libplacebo]       subgroup_size:             8
+[   0.057][v][vo/gpu-next/libplacebo]       min_gather_offset:         -32
+[   0.057][v][vo/gpu-next/libplacebo]       max_gather_offset:         31
+[   0.057][v][vo/gpu-next/libplacebo]     Limits:
+[   0.057][v][vo/gpu-next/libplacebo]       thread_safe:               1
+[   0.057][v][vo/gpu-next/libplacebo]       callbacks:                 1
+[   0.057][v][vo/gpu-next/libplacebo]       max_buf_size:              25196953600
+[   0.057][v][vo/gpu-next/libplacebo]       max_ubo_size:              65536
+[   0.057][v][vo/gpu-next/libplacebo]       max_ssbo_size:             134217728
+[   0.057][v][vo/gpu-next/libplacebo]       max_vbo_size:              25196953600
+[   0.057][v][vo/gpu-next/libplacebo]       max_mapped_size:           25196953600
+[   0.057][v][vo/gpu-next/libplacebo]       max_buffer_texels:         134217728
+[   0.057][v][vo/gpu-next/libplacebo]       align_host_ptr:            4096
+[   0.057][v][vo/gpu-next/libplacebo]       host_cached:               1
+[   0.057][v][vo/gpu-next/libplacebo]       max_tex_1d_dim:            16384
+[   0.057][v][vo/gpu-next/libplacebo]       max_tex_2d_dim:            16384
+[   0.057][v][vo/gpu-next/libplacebo]       max_tex_3d_dim:            4096
+[   0.057][v][vo/gpu-next/libplacebo]       blittable_1d_3d:           1
+[   0.057][v][vo/gpu-next/libplacebo]       buf_transfer:              1
+[   0.057][v][vo/gpu-next/libplacebo]       align_tex_xfer_pitch:      128
+[   0.057][v][vo/gpu-next/libplacebo]       align_tex_xfer_offset:     128
+[   0.057][v][vo/gpu-next/libplacebo]       max_variable_comps:        0
+[   0.057][v][vo/gpu-next/libplacebo]       max_constants:             18446744073709551615
+[   0.057][v][vo/gpu-next/libplacebo]       max_pushc_size:            256
+[   0.057][v][vo/gpu-next/libplacebo]       align_vertex_stride:       1
+[   0.057][v][vo/gpu-next/libplacebo]       max_dispatch[0]:           65535
+[   0.057][v][vo/gpu-next/libplacebo]       max_dispatch[1]:           65535
+[   0.057][v][vo/gpu-next/libplacebo]       max_dispatch[2]:           65535
+[   0.057][v][vo/gpu-next/libplacebo]       fragment_queues:           1
+[   0.057][v][vo/gpu-next/libplacebo]       compute_queues:            1
+[   0.057][v][vo/gpu-next/libplacebo]     External API interop:
+[   0.057][v][vo/gpu-next/libplacebo]       UUID: 6D:65:73:61:32:36:2E:30:2E:38:2D:31:75:62:75:00
+[   0.057][v][vo/gpu-next/libplacebo]       PCI: 0000:00:00:0
+[   0.057][v][vo/gpu-next/libplacebo]       buf export caps: 0x1
+[   0.057][v][vo/gpu-next/libplacebo]       buf import caps: 0x19
+[   0.057][v][vo/gpu-next/libplacebo]       tex export caps: 0x1
+[   0.057][v][vo/gpu-next/libplacebo]       tex import caps: 0x11
+[   0.057][v][vo/gpu-next/libplacebo]       sync export caps: 0x0
+[   0.057][v][vo/gpu-next/libplacebo]       sync import caps: 0x0
+[   0.057][d][vo/gpu-next/libplacebo] GPU texture formats:
+[   0.057][d][vo/gpu-next/libplacebo]     NAME                 TYPE   SIZE COMP CAPS         EMU DEPTH         HOST_BITS     GLSL_TYPE  GLSL_FMT   FOURCC
+[   0.057][d][vo/gpu-next/libplacebo]     r8                   UNORM  1    R    SsLRbBVutHWG n   {8  0  0  0 } {8  0  0  0 } float      r8         R8    
+[   0.057][d][vo/gpu-next/libplacebo]     rg8                  UNORM  2    RG   SsLRbBVutHWG n   {8  8  0  0 } {8  8  0  0 } vec2       rg8        GR88  
+[   0.057][d][vo/gpu-next/libplacebo]     rgba8                UNORM  4    RGBA SsLRbBVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4       rgba8      AB24  
+[   0.057][d][vo/gpu-next/libplacebo]     bgra8                UNORM  4    BGRA SsLRbBVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4                  AR24  
+[   0.057][d][vo/gpu-next/libplacebo]     rgb10a2              UNORM  4    RGBA SsLRbBVutHWG n   {10 10 10 2 } {10 10 10 2 } vec4       rgb10_a2   AB30  
+[   0.057][d][vo/gpu-next/libplacebo]     rx10                 UNORM  2    R    SsLRbBVutHWG n   {10 0  0  0 } {16 0  0  0 } float                       
+[   0.057][d][vo/gpu-next/libplacebo]     rxgx10               UNORM  4    RG   SsLRbBVutHWG n   {10 10 0  0 } {16 16 0  0 } vec2                        
+[   0.057][d][vo/gpu-next/libplacebo]     rx12                 UNORM  2    R    SsLRbBVutHWG n   {12 0  0  0 } {16 0  0  0 } float                       
+[   0.057][d][vo/gpu-next/libplacebo]     rxgx12               UNORM  4    RG   SsLRbBVutHWG n   {12 12 0  0 } {16 16 0  0 } vec2                        
+[   0.057][d][vo/gpu-next/libplacebo]     r16                  UNORM  2    R    SsLRbBVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16        R16   
+[   0.057][d][vo/gpu-next/libplacebo]     r16hf                FLOAT  2    R    SsLRbBVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16f             
+[   0.057][d][vo/gpu-next/libplacebo]     rg16                 UNORM  4    RG   SsLRbBVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16       GR32  
+[   0.057][d][vo/gpu-next/libplacebo]     rg16hf               FLOAT  4    RG   SsLRbBVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16f            
+[   0.057][d][vo/gpu-next/libplacebo]     rgba16               UNORM  8    RGBA SsLRbBVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16     AB48  
+[   0.057][d][vo/gpu-next/libplacebo]     rgba16hf             FLOAT  8    RGBA SsLRbBVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16f    AB4H  
+[   0.058][d][vo/gpu-next/libplacebo]     r32f                 FLOAT  4    R    SsLRbBVutHWG n   {32 0  0  0 } {32 0  0  0 } float      r32f             
+[   0.058][d][vo/gpu-next/libplacebo]     rg32f                FLOAT  8    RG   SsLRbBVutHWG n   {32 32 0  0 } {32 32 0  0 } vec2       rg32f            
+[   0.058][d][vo/gpu-next/libplacebo]     rgba32f              FLOAT  16   RGBA SsLRbBVutHWG n   {32 32 32 32} {32 32 32 32} vec4       rgba32f          
+[   0.058][d][vo/gpu-next/libplacebo]     r8s                  SNORM  1    R    SsLR-BVutHWG n   {8  0  0  0 } {8  0  0  0 } float      r8_snorm         
+[   0.058][d][vo/gpu-next/libplacebo]     rg8s                 SNORM  2    RG   SsLR-BVutHWG n   {8  8  0  0 } {8  8  0  0 } vec2       rg8_snorm        
+[   0.058][d][vo/gpu-next/libplacebo]     rgba8s               SNORM  4    RGBA SsLR-BVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4       rgba8_snorm       
+[   0.058][d][vo/gpu-next/libplacebo]     r16s                 SNORM  2    R    SsLR-BVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16_snorm        
+[   0.058][d][vo/gpu-next/libplacebo]     rg16s                SNORM  4    RG   SsLR-BVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16_snorm       
+[   0.058][d][vo/gpu-next/libplacebo]     rgba16s              SNORM  8    RGBA SsLR-BVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16_snorm       
+[   0.058][d][vo/gpu-next/libplacebo]     a1rgb5               UNORM  2    ARGB S-LRbBVu-H-G n   {1  5  5  5 } {1  5  5  5 } vec4                  BA15  
+[   0.058][d][vo/gpu-next/libplacebo]     a1bgr5               UNORM  2    ABGR S-LRbBVu-H-G n   {1  5  5  5 } {1  5  5  5 } vec4                  RA15  
+[   0.058][d][vo/gpu-next/libplacebo]     argb4                UNORM  2    ARGB S-LRbBVu-H-G n   {4  4  4  4 } {4  4  4  4 } vec4                  BA12  
+[   0.058][d][vo/gpu-next/libplacebo]     abgr4                UNORM  2    ABGR S-LRbBVu-H-G n   {4  4  4  4 } {4  4  4  4 } vec4                  RA12  
+[   0.058][d][vo/gpu-next/libplacebo]     bgr5a1               UNORM  2    BGRA S-LRbBVu-H-G n   {5  5  5  1 } {5  5  5  1 } vec4                  AR15  
+[   0.058][d][vo/gpu-next/libplacebo]     bgr565               UNORM  2    BGR  S-LRbBVu-H-G n   {5  6  5  0 } {5  6  5  0 } vec3                  RG16  
+[   0.058][d][vo/gpu-next/libplacebo]     rgb565               UNORM  2    RGB  S-LRb-Vu-H-G n   {5  6  5  0 } {5  6  5  0 } vec3                  BG16  
+[   0.058][d][vo/gpu-next/libplacebo]     bgr10a2              UNORM  4    BGRA S-LRb-Vu-H-G n   {10 10 10 2 } {10 10 10 2 } vec4                  AR30  
+[   0.058][d][vo/gpu-next/libplacebo]     rgb32f               FLOAT  12   RGB  S-LRb-Vu-H-G n   {32 32 32 0 } {32 32 32 0 } vec3                        
+[   0.058][d][vo/gpu-next/libplacebo]     r8i                  SINT   1    R    Ss-R-BVutHWG n   {8  0  0  0 } {8  0  0  0 } int        r8i              
+[   0.058][d][vo/gpu-next/libplacebo]     r8u                  UINT   1    R    Ss-R-BVutHWG n   {8  0  0  0 } {8  0  0  0 } uint       r8ui             
+[   0.058][d][vo/gpu-next/libplacebo]     rg8i                 SINT   2    RG   Ss-R-BVutHWG n   {8  8  0  0 } {8  8  0  0 } ivec2      rg8i             
+[   0.058][d][vo/gpu-next/libplacebo]     rg8u                 UINT   2    RG   Ss-R-BVutHWG n   {8  8  0  0 } {8  8  0  0 } uvec2      rg8ui            
+[   0.058][d][vo/gpu-next/libplacebo]     rgba8i               SINT   4    RGBA Ss-R-BVutHWG n   {8  8  8  8 } {8  8  8  8 } ivec4      rgba8i           
+[   0.058][d][vo/gpu-next/libplacebo]     rgba8u               UINT   4    RGBA Ss-R-BVutHWG n   {8  8  8  8 } {8  8  8  8 } uvec4      rgba8ui          
+[   0.058][d][vo/gpu-next/libplacebo]     rgb10a2u             UINT   4    RGBA Ss-R-BVutHWG n   {10 10 10 2 } {10 10 10 2 } uvec4      rgb10_a2ui       
+[   0.058][d][vo/gpu-next/libplacebo]     r16i                 SINT   2    R    Ss-R-BVutHWG n   {16 0  0  0 } {16 0  0  0 } int        r16i             
+[   0.058][d][vo/gpu-next/libplacebo]     r16u                 UINT   2    R    Ss-R-BVutHWG n   {16 0  0  0 } {16 0  0  0 } uint       r16ui            
+[   0.058][d][vo/gpu-next/libplacebo]     rg16i                SINT   4    RG   Ss-R-BVutHWG n   {16 16 0  0 } {16 16 0  0 } ivec2      rg16i            
+[   0.058][d][vo/gpu-next/libplacebo]     rg16u                UINT   4    RG   Ss-R-BVutHWG n   {16 16 0  0 } {16 16 0  0 } uvec2      rg16ui           
+[   0.058][d][vo/gpu-next/libplacebo]     rgba16i              SINT   8    RGBA Ss-R-BVutHWG n   {16 16 16 16} {16 16 16 16} ivec4      rgba16i          
+[   0.058][d][vo/gpu-next/libplacebo]     rgba16u              UINT   8    RGBA Ss-R-BVutHWG n   {16 16 16 16} {16 16 16 16} uvec4      rgba16ui         
+[   0.058][d][vo/gpu-next/libplacebo]     r32i                 SINT   4    R    Ss-R-BVutHWG n   {32 0  0  0 } {32 0  0  0 } int        r32i             
+[   0.058][d][vo/gpu-next/libplacebo]     r32u                 UINT   4    R    Ss-R-BVutHWG n   {32 0  0  0 } {32 0  0  0 } uint       r32ui            
+[   0.058][d][vo/gpu-next/libplacebo]     rg32i                SINT   8    RG   Ss-R-BVutHWG n   {32 32 0  0 } {32 32 0  0 } ivec2      rg32i            
+[   0.058][d][vo/gpu-next/libplacebo]     rg32u                UINT   8    RG   Ss-R-BVutHWG n   {32 32 0  0 } {32 32 0  0 } uvec2      rg32ui           
+[   0.058][d][vo/gpu-next/libplacebo]     rgba32i              SINT   16   RGBA Ss-R-BVutHWG n   {32 32 32 32} {32 32 32 32} ivec4      rgba32i          
+[   0.058][d][vo/gpu-next/libplacebo]     rgba32u              UINT   16   RGBA Ss-R-BVutHWG n   {32 32 32 32} {32 32 32 32} uvec4      rgba32ui         
+[   0.058][d][vo/gpu-next/libplacebo]     rgb10a2s             SNORM  4    RGBA S-LR--Vu-H-G n   {10 10 10 2 } {10 10 10 2 } vec4                        
+[   0.058][d][vo/gpu-next/libplacebo]     bgr10a2s             SNORM  4    BGRA S-LR--Vu-H-G n   {10 10 10 2 } {10 10 10 2 } vec4                        
+[   0.058][d][vo/gpu-next/libplacebo]     bgra8i               SINT   4    BGRA S--R-BVu-H-G n   {8  8  8  8 } {8  8  8  8 } ivec4                       
+[   0.058][d][vo/gpu-next/libplacebo]     bgra8u               UINT   4    BGRA S--R-BVu-H-G n   {8  8  8  8 } {8  8  8  8 } uvec4                       
+[   0.058][d][vo/gpu-next/libplacebo]     bgr10a2u             UINT   4    BGRA S--R-BVu-H-G n   {10 10 10 2 } {10 10 10 2 } uvec4                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb32i               SINT   12   RGB  S--R--Vu-H-G n   {32 32 32 0 } {32 32 32 0 } ivec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb32u               UINT   12   RGB  S--R--Vu-H-G n   {32 32 32 0 } {32 32 32 0 } uvec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     gr4                  UNORM  1    GR   ---------H-- n   {4  4  0  0 } {4  4  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     rgb8i                SINT   3    RGB  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } ivec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb8s                SNORM  3    RGB  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } vec3                        
+[   0.058][d][vo/gpu-next/libplacebo]     rgb8u                UINT   3    RGB  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } uvec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     bgr8                 UNORM  3    BGR  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } vec3                  RG24  
+[   0.058][d][vo/gpu-next/libplacebo]     bgr8i                SINT   3    BGR  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } ivec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     bgr8u                UINT   3    BGR  ------Vu-H-- n   {8  8  8  0 } {8  8  8  0 } uvec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb10a2i             SINT   4    RGBA ---------H-- n   {10 10 10 2 } {10 10 10 2 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     bgr10a2i             SINT   4    BGRA ---------H-- n   {10 10 10 2 } {10 10 10 2 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16hf              FLOAT  6    RGB  ------Vu-H-- n   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16i               SINT   6    RGB  ------Vu-H-- n   {16 16 16 0 } {16 16 16 0 } ivec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16s               SNORM  6    RGB  ------Vu-H-- n   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16u               UINT   6    RGB  ------Vu-H-- n   {16 16 16 0 } {16 16 16 0 } uvec3                       
+[   0.058][d][vo/gpu-next/libplacebo]     rgb8                 UNORM  3    RGB  SsLRbBVu-HWG y   {8  8  8  0 } {8  8  8  0 } vec3       rgba8      BG24  
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16                UNORM  6    RGB  SsLRbBVu-HWG y   {16 16 16 0 } {16 16 16 0 } vec3       rgba16           
+[   0.058][d][vo/gpu-next/libplacebo]     r16f                 FLOAT  4    R    SsLRbB---HWG y   {16 0  0  0 } {32 0  0  0 }            r16f             
+[   0.058][d][vo/gpu-next/libplacebo]     rg16f                FLOAT  8    RG   SsLRbB---HWG y   {16 16 0  0 } {32 32 0  0 }            rg16f            
+[   0.058][d][vo/gpu-next/libplacebo]     rgba16f              FLOAT  16   RGBA SsLRbB---HWG y   {16 16 16 16} {32 32 32 32}            rgba16f          
+[   0.058][d][vo/gpu-next/libplacebo]     rgb16f               FLOAT  12   RGB  ---------H-- y   {16 16 16 0 } {32 32 32 0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g8_b8_r8_420         UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       YU12  
+[   0.058][d][vo/gpu-next/libplacebo]     g8_b8_r8_422         UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       YU16  
+[   0.058][d][vo/gpu-next/libplacebo]     g8_b8_r8_444         UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       YU24  
+[   0.058][d][vo/gpu-next/libplacebo]     g8_br8_420           UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       NV12  
+[   0.058][d][vo/gpu-next/libplacebo]     g8_br8_422           UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       NV16  
+[   0.058][d][vo/gpu-next/libplacebo]     g8_br8_444           UNORM  0         ------------ n   {8  8  8  0 } {0  0  0  0 }                       NV24  
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bx10_rx10_420   UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bx10_rx10_422   UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bx10_rx10_444   UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                       Q410  
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bxrx10_420      UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                       P010  
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bxrx10_422      UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                       P210  
+[   0.058][d][vo/gpu-next/libplacebo]     gx10_bxrx10_444      UNORM  0         ------------ n   {10 10 10 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bx12_rx12_420   UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bx12_rx12_422   UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bx12_rx12_444   UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bxrx12_420      UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                       P012  
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bxrx12_422      UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     gx12_bxrx12_444      UNORM  0         ------------ n   {12 12 12 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g16_b16_r16_420      UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g16_b16_r16_422      UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g16_b16_r16_444      UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g16_br16_420         UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                       P016  
+[   0.058][d][vo/gpu-next/libplacebo]     g16_br16_422         UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                             
+[   0.058][d][vo/gpu-next/libplacebo]     g16_br16_444         UNORM  0         ------------ n   {16 16 16 0 } {0  0  0  0 }                             
+[   0.058][v][vo/gpu-next/libplacebo] Available surface configurations:
+[   0.058][v][vo/gpu-next/libplacebo]     0: VK_FORMAT_B8G8R8A8_SRGB                  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+[   0.058][v][vo/gpu-next/libplacebo]     1: VK_FORMAT_B8G8R8A8_UNORM                 VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+[   0.058][v][vo/gpu-next/libplacebo] Picked surface configuration 1: VK_FORMAT_B8G8R8A8_UNORM + VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+[   0.058][d][global] cache path: '' -> '-'
+[   0.058][d][global] cache path: '' -> '-'
+[   0.058][d][vo/gpu-next] Render options updated, flushing renderer cache.
+[   0.059][v][vd] Container reported FPS: 25.000000
+[   0.059][v][vd] Codec list:
+[   0.059][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.059][v][vd]     h264_v4l2m2m (h264) - V4L2 mem2mem H.264 decoder wrapper
+[   0.059][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.059][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.059][v][vd] Opening decoder h264
+[   0.059][v][vd] No hardware decoding requested.
+[   0.059][v][vd] Using software decoding.
+[   0.059][v][vd] Detected 24 logical cores.
+[   0.059][v][vd] Requesting 16 threads for decoding.
+[   0.064][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.064][v][vf] User filter list:
+[   0.064][v][vf]   (empty)
+[   0.064][d][sub/ass] ASS library version: 0x1705001 (runtime 0x1705001)
+[   0.064][v][sub/ass] Track has custom format line(s). 'ScaledBorderAndShadow' will default to 'yes'.
+[   0.064][v][sub/ass] Track has custom format line(s). 'ScaledBorderAndShadow' will default to 'yes'.
+[   0.064][v][sub/ass] libass API version: 0x1705001
+[   0.064][v][sub/ass] libass source: meson, commit: failed to determine (>= 0.17.5)
+[   0.065][v][sub/ass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.3.2 (COMPLEX)
+[   0.065][v][sub/ass] Setting up fonts...
+[   0.070][v][sub/ass] Using font provider fontconfig
+[   0.070][v][sub/ass] Done.
+[   0.070][v][cplayer] Starting playback...
+[   0.070][v][lavf] queuing seek to 0.000000 (cascade)
+[   0.070][v][lavf] execute seek (to 0.000000 flags 0)
+[   0.070][v][file] stream level seek from 3503189 to 48
+[   0.071][v][lavf] seek done
+[   0.071][v][lavf] EOF reached.
+[   0.071][d][osc] osc_init
+[   0.072][d][ffmpeg/video] h264: Reinit context to 1280x720, pix_fmt: yuv420p
+[   0.072][d][vd] DR parameter change to 1280x738 yuv420p align=64
+[   0.072][d][vd] Allocating new (host-cached) DR image...
+[   0.072][d][vo/gpu-next/libplacebo] Allocating 1478784 memory of type 0xf (id 0) in heap 0: unknown
+[   0.072][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.072][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.072][d][vo/gpu-next/libplacebo] Spent 0.032 ms allocating slab
+[   0.072][d][vd] Allocating new (host-cached) DR image...
+[   0.072][d][vo/gpu-next/libplacebo] Allocating 2957568 memory of type 0xf (id 0) in heap 0: unknown
+[   0.072][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.072][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.072][d][vo/gpu-next/libplacebo] Spent 0.036 ms allocating slab
+[   0.073][d][vd] Allocating new (host-cached) DR image...
+[   0.074][d][vd] Allocating new (host-cached) DR image...
+[   0.074][d][vo/gpu-next/libplacebo] Allocating 5915136 memory of type 0xf (id 0) in heap 0: unknown
+[   0.074][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.074][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.074][d][vo/gpu-next/libplacebo] Spent 0.033 ms allocating slab
+[   0.074][d][vd] Allocating new (host-cached) DR image...
+[   0.075][d][vd] Allocating new (host-cached) DR image...
+[   0.076][d][vd] Allocating new (host-cached) DR image...
+[   0.076][d][vd] Allocating new (host-cached) DR image...
+[   0.076][d][vo/gpu-next/libplacebo] Allocating 11830272 memory of type 0xf (id 0) in heap 0: unknown
+[   0.076][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.076][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.076][d][vo/gpu-next/libplacebo] Spent 0.020 ms allocating slab
+[   0.077][d][vd] Allocating new (host-cached) DR image...
+[   0.078][d][vd] Allocating new (host-cached) DR image...
+[   0.078][d][vd] Allocating new (host-cached) DR image...
+[   0.079][d][vd] Allocating new (host-cached) DR image...
+[   0.080][d][vd] Allocating new (host-cached) DR image...
+[   0.080][d][vd] Allocating new (host-cached) DR image...
+[   0.081][d][vd] Allocating new (host-cached) DR image...
+[   0.082][d][vd] Allocating new (host-cached) DR image...
+[   0.082][d][vo/gpu-next/libplacebo] Allocating 23660544 memory of type 0xf (id 0) in heap 0: unknown
+[   0.082][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.082][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.082][d][vo/gpu-next/libplacebo] Spent 0.047 ms allocating slab
+[   0.082][d][vd] Allocating new (host-cached) DR image...
+[   0.083][v][vd] Using software decoding.
+[   0.083][v][vd] Decoder format: 1280x720 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vd] Using container aspect ratio.
+[   0.083][d][vd] Allocating new (host-cached) DR image...
+[   0.083][v][vf] [in] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vf] [userdeint] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vf] [userdeint] (disabled)
+[   0.083][v][vf] [autovflip] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vf] [autovflip] (disabled)
+[   0.083][v][vf] [autorotate] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vf] [autorotate] (disabled)
+[   0.083][v][vf] [convert] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][v][vf] [convert] (disabled)
+[   0.083][v][vf] [out] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.083][d][osd/libass] ASS library version: 0x1705001 (runtime 0x1705001)
+[   0.083][v][osd/libass] libass API version: 0x1705001
+[   0.083][v][osd/libass] libass source: meson, commit: failed to determine (>= 0.17.5)
+[   0.084][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.3.2 (COMPLEX)
+[   0.084][v][osd/libass] Setting up fonts...
+[   0.091][v][osd/libass] Using font provider fontconfig
+[   0.091][v][osd/libass] Done.
+[   0.092][i][cplayer] VO: [gpu-next] 1280x720 yuv420p
+[   0.092][v][cplayer] VO: Description: Video output based on libplacebo
+[   0.092][d][vd] Allocating new (host-cached) DR image...
+[   0.092][v][vo/gpu-next] reconfig to 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.092][d][vo/gpu-next] max content size: 1280x720
+[   0.092][d][vo/gpu-next] monitor size: 1280x720
+[   0.093][v][vo/gpu-next/x11] Current display FPS: -nan
+[   0.093][d][vo/gpu-next/libplacebo] Requested alpha compositing mode: VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
+[   0.093][d][vo/gpu-next/libplacebo] Requested surface transform: VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
+[   0.093][d][vo/gpu-next/libplacebo] Requested image count: 3 (min 3 max 0)
+[   0.093][d][vo/gpu-next/libplacebo] Requested image size: 1280x720 (min 1280x720 < cur 1280x720 < max 1280x720)
+[   0.093][d][vo/gpu-next/libplacebo] (Re)creating swapchain of size 1280x720
+[   0.093][v][vo/gpu-next] Window size: 1280x720 (Borders: l=0 t=0 r=0 b=0)
+[   0.093][v][vo/gpu-next] Video source: 1280x720 (1:1)
+[   0.093][v][vo/gpu-next] Video display: (0, 0) 1280x720 -> (0, 0) 1280x720
+[   0.093][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.093][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.093][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.093][v][vo/gpu-next/x11] Current display FPS: -nan
+[   0.094][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format r8: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Allocating 921600 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.094][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.094][d][vo/gpu-next/libplacebo] Spent 0.020 ms allocating slab
+[   0.094][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Allocating 233472 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.094][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.094][d][vo/gpu-next/libplacebo] Spent 0.012 ms allocating slab
+[   0.094][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Allocating 466944 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.094][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.094][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.094][d][vo/gpu-next/libplacebo] Spent 0.037 ms allocating slab
+[   0.095][v][sub/ass] fontselect: (sans-serif, 400, 0) -> /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf, 0, DejaVuSans
+[   0.095][v][sub/ass] mangling colors like vsfilter: RGB -> bt.601 limited -> bt.709 bt.601 -> RGB
+[   0.095][d][vo/gpu-next/libplacebo] (Re)creating 277x112x0 texture with format r8: unknown
+[   0.095][d][vo/gpu-next/libplacebo] Allocating 258048 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.096][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.096][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.096][d][vo/gpu-next/libplacebo] Spent 0.013 ms allocating slab
+[   0.096][d][vo/gpu-next/libplacebo] Imported host pointer is not page-aligned. This should normally be fine on most platforms, but may cause issues in some rare circumstances.
+[   0.096][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: src/renderer.c:4151
+[   0.096][d][vo/gpu-next/libplacebo] Allocating 7372800 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.096][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.096][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.096][d][vo/gpu-next/libplacebo] Spent 0.032 ms allocating slab
+[   0.096][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format rg8: src/renderer.c:1869
+[   0.096][d][vo/gpu-next/libplacebo] Allocating 462848 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.096][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.096][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.096][d][vo/gpu-next/libplacebo] Spent 0.035 ms allocating slab
+[   0.096][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.096][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.096][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.096][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.096][d][vo/gpu-next/libplacebo] [ 11] layout(constant_id=0) const float _4 = 1; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 12] layout(constant_id=1) const float _8004 = 1; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 13] layout(binding=0) uniform  sampler2D _2;
+[   0.096][d][vo/gpu-next/libplacebo] [ 14] layout(binding=1) uniform  sampler2D _8002;
+[   0.096][d][vo/gpu-next/libplacebo] [ 15] layout(location=0) in vec2 _7;
+[   0.096][d][vo/gpu-next/libplacebo] [ 16] layout(location=0) out vec2 _3;
+[   0.096][d][vo/gpu-next/libplacebo] [ 17] layout(location=1) in vec2 _8;
+[   0.096][d][vo/gpu-next/libplacebo] [ 18] layout(location=1) out vec2 _8003;
+[   0.096][d][vo/gpu-next/libplacebo] [ 19] layout(location=2) in vec2 _9;
+[   0.096][d][vo/gpu-next/libplacebo] [ 20] void main() {
+[   0.096][d][vo/gpu-next/libplacebo] [ 21] _3 = _7;
+[   0.096][d][vo/gpu-next/libplacebo] [ 22] _8003 = _8;
+[   0.096][d][vo/gpu-next/libplacebo] [ 23] vec2 va_pos = _9; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 24] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.096][d][vo/gpu-next/libplacebo] [ 25] }
+[   0.096][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.096][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.096][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.096][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.096][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.096][d][vo/gpu-next/libplacebo] [ 11] layout(constant_id=0) const float _4 = 1; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 12] layout(constant_id=1) const float _8004 = 1; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 13] layout(binding=0) uniform  sampler2D _2;
+[   0.096][d][vo/gpu-next/libplacebo] [ 14] layout(binding=1) uniform  sampler2D _8002;
+[   0.096][d][vo/gpu-next/libplacebo] [ 15] layout(location=0) in vec2 _3;
+[   0.096][d][vo/gpu-next/libplacebo] [ 16] layout(location=1) in vec2 _8003;
+[   0.096][d][vo/gpu-next/libplacebo] [ 17] layout(location=0) out vec4 out_color;
+[   0.096][d][vo/gpu-next/libplacebo] [ 18] 
+[   0.096][d][vo/gpu-next/libplacebo] [ 19] vec4 _8001() {
+[   0.096][d][vo/gpu-next/libplacebo] [ 20] // pl_shader_sample_direct                                  
+[   0.096][d][vo/gpu-next/libplacebo] [ 21] vec4 color = vec4(_8004) * vec4(textureLod(_8002, _8003, 0.0));   
+[   0.096][d][vo/gpu-next/libplacebo] [ 22] return color;
+[   0.096][d][vo/gpu-next/libplacebo] [ 23] }
+[   0.096][d][vo/gpu-next/libplacebo] [ 24] 
+[   0.096][d][vo/gpu-next/libplacebo] [ 25] vec4 _1() {
+[   0.096][d][vo/gpu-next/libplacebo] [ 26] // pl_shader_sample_direct                                  
+[   0.096][d][vo/gpu-next/libplacebo] [ 27] vec4 color = vec4(_4) * vec4(textureLod(_2, _3, 0.0));   
+[   0.096][d][vo/gpu-next/libplacebo] [ 28] {                 
+[   0.096][d][vo/gpu-next/libplacebo] [ 29] vec4 tmp = _8001(); 
+[   0.096][d][vo/gpu-next/libplacebo] [ 30] color[1] = tmp[0]; 
+[   0.096][d][vo/gpu-next/libplacebo] [ 31] } 
+[   0.096][d][vo/gpu-next/libplacebo] [ 32] return color;
+[   0.096][d][vo/gpu-next/libplacebo] [ 33] }
+[   0.096][d][vo/gpu-next/libplacebo] [ 34] 
+[   0.096][d][vo/gpu-next/libplacebo] [ 35] void main() {
+[   0.096][d][vo/gpu-next/libplacebo] [ 36] out_color = _1();
+[   0.096][d][vo/gpu-next/libplacebo] [ 37] }
+[   0.096][d][vo/gpu-next/libplacebo] Specialization constant values:
+[   0.096][d][vo/gpu-next/libplacebo]   constant_id=0: 1.000000
+[   0.096][d][vo/gpu-next/libplacebo]   constant_id=1: 1.000000
+[   0.163][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.163][v][vo/gpu-next/libplacebo] Spent 66.582 ms translating SPIR-V
+[   0.164][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.164][d][vo/gpu-next/libplacebo] Spent 1.053 ms translating SPIR-V
+[   0.164][d][vo/gpu-next/libplacebo] Spent 0.010 ms compiling shader
+[   0.164][d][vo/gpu-next/libplacebo] Spent 0.178 ms creating pipeline
+[   0.164][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.164][d][vo/gpu-next/libplacebo] Allocating 261888 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/gpu/utils.c:1175
+[   0.164][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.164][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.164][d][vo/gpu-next/libplacebo] Spent 0.038 ms allocating slab
+[   0.164][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.164][d][vo/gpu-next/libplacebo] Spent 0.001 ms generating shader LUT
+[   0.164][d][vo/gpu-next/libplacebo] Allocating 262144 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.164][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.164][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.164][d][vo/gpu-next/libplacebo] Spent 0.014 ms allocating slab
+[   0.172][d][vo/gpu-next/libplacebo] Allocating 261888 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/gpu/utils.c:576
+[   0.172][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.172][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.172][d][vo/gpu-next/libplacebo] Spent 0.017 ms allocating slab
+[   0.172][d][vo/gpu-next/libplacebo] (Re)creating 640x720x0 texture with format rg16hf: src/renderer.c:800
+[   0.172][d][vo/gpu-next/libplacebo] Allocating 1843200 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.172][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.172][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.172][d][vo/gpu-next/libplacebo] Spent 0.013 ms allocating slab
+[   0.172][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.172][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.172][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.172][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.172][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.172][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _4;
+[   0.172][d][vo/gpu-next/libplacebo] [ 13] };
+[   0.172][d][vo/gpu-next/libplacebo] [ 14] layout(constant_id=0) const float _8 = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 15] layout(constant_id=1) const float _9 = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=2) const float _b = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=3) const float _c = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=4) const uint _d = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=5) const float _e = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=6) const float _f = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 21] layout(binding=0) uniform  sampler2D _2;
+[   0.172][d][vo/gpu-next/libplacebo] [ 22] layout(binding=1) uniform  sampler2D _6;
+[   0.172][d][vo/gpu-next/libplacebo] [ 23] layout(location=0) in vec2 _12;
+[   0.172][d][vo/gpu-next/libplacebo] [ 24] layout(location=0) out vec2 _3;
+[   0.172][d][vo/gpu-next/libplacebo] [ 25] layout(location=1) in vec2 _13;
+[   0.172][d][vo/gpu-next/libplacebo] [ 26] void main() {
+[   0.172][d][vo/gpu-next/libplacebo] [ 27] _3 = _12;
+[   0.172][d][vo/gpu-next/libplacebo] [ 28] vec2 va_pos = _13; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 29] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.172][d][vo/gpu-next/libplacebo] [ 30] }
+[   0.172][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.172][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.172][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.172][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.172][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.172][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.172][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _4;
+[   0.172][d][vo/gpu-next/libplacebo] [ 13] };
+[   0.172][d][vo/gpu-next/libplacebo] [ 14] layout(constant_id=0) const float _8 = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 15] layout(constant_id=1) const float _9 = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=2) const float _b = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=3) const float _c = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=4) const uint _d = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=5) const float _e = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=6) const float _f = 1; 
+[   0.172][d][vo/gpu-next/libplacebo] [ 21] layout(binding=0) uniform  sampler2D _2;
+[   0.172][d][vo/gpu-next/libplacebo] [ 22] layout(binding=1) uniform  sampler2D _6;
+[   0.172][d][vo/gpu-next/libplacebo] [ 23] layout(location=0) in vec2 _3;
+[   0.172][d][vo/gpu-next/libplacebo] [ 24] layout(location=0) out vec4 out_color;
+[   0.172][d][vo/gpu-next/libplacebo] [ 25] 
+[   0.172][d][vo/gpu-next/libplacebo] [ 26] #define _7(x) (_9 * (x) + _8) 
+[   0.172][d][vo/gpu-next/libplacebo] [ 27] #define _a(x) (_c * (x) + _b) 
+[   0.172][d][vo/gpu-next/libplacebo] [ 28] #define _5(pos) (textureLod(_6, vec2(\
+[   0.172][d][vo/gpu-next/libplacebo] [ 29]     _7(vec2(pos).x)\
+[   0.172][d][vo/gpu-next/libplacebo] [ 30]    ,_a(vec2(pos).y)\
+[   0.172][d][vo/gpu-next/libplacebo] [ 31]   ), 0.0).xyzw)
+[   0.172][d][vo/gpu-next/libplacebo] [ 32] vec4 _1() {
+[   0.172][d][vo/gpu-next/libplacebo] [ 33] 
+[   0.172][d][vo/gpu-next/libplacebo] [ 34] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.172][d][vo/gpu-next/libplacebo] [ 35] {
+[   0.172][d][vo/gpu-next/libplacebo] [ 36] vec2 pos = _3, pt = _4;
+[   0.172][d][vo/gpu-next/libplacebo] [ 37] vec2 size = vec2(textureSize(_2, 0));
+[   0.172][d][vo/gpu-next/libplacebo] [ 38] vec2 dir = vec2(float(0), float(1));
+[   0.172][d][vo/gpu-next/libplacebo] [ 39] pt *= dir;
+[   0.172][d][vo/gpu-next/libplacebo] [ 40] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.172][d][vo/gpu-next/libplacebo] [ 41] float fcoord = dot(fcoord2, dir);
+[   0.172][d][vo/gpu-next/libplacebo] [ 42] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.172][d][vo/gpu-next/libplacebo] [ 43] vec4 ws;
+[   0.172][d][vo/gpu-next/libplacebo] [ 44] float off;
+[   0.172][d][vo/gpu-next/libplacebo] [ 45] vec2 c;
+[   0.172][d][vo/gpu-next/libplacebo] [ 46] 
+[   0.172][d][vo/gpu-next/libplacebo] [ 47] PRECISE float wsum = 0.0;
+[   0.172][d][vo/gpu-next/libplacebo] [ 48] PRECISE vec2 ca = vec2(0.0);
+[   0.172][d][vo/gpu-next/libplacebo] [ 49] #pragma unroll 4
+[   0.172][d][vo/gpu-next/libplacebo] [ 50] for (uint n = 0u; n < _d; n += uint(1)) {
+[   0.172][d][vo/gpu-next/libplacebo] [ 51] if (n % 4u == 0u)
+[   0.172][d][vo/gpu-next/libplacebo] [ 52] ws = _5(vec2(float(n / 4u) / float(1), fcoord));
+[   0.172][d][vo/gpu-next/libplacebo] [ 53] off = float(n);
+[   0.172][d][vo/gpu-next/libplacebo] [ 54] c = textureLod(_2, base + pt * off, 0.0).rg;
+[   0.172][d][vo/gpu-next/libplacebo] [ 55] ca += ws[n % 4u] * c;
+[   0.172][d][vo/gpu-next/libplacebo] [ 56] wsum += ws[n % 4u];
+[   0.172][d][vo/gpu-next/libplacebo] [ 57] }
+[   0.172][d][vo/gpu-next/libplacebo] [ 58] 
+[   0.172][d][vo/gpu-next/libplacebo] [ 59] ca /= wsum;
+[   0.172][d][vo/gpu-next/libplacebo] [ 60] color.rg = _f * ca;
+[   0.172][d][vo/gpu-next/libplacebo] [ 61] }
+[   0.172][d][vo/gpu-next/libplacebo] [ 62] return color;
+[   0.172][d][vo/gpu-next/libplacebo] [ 63] }
+[   0.172][d][vo/gpu-next/libplacebo] [ 64] 
+[   0.172][d][vo/gpu-next/libplacebo] [ 65] void main() {
+[   0.172][d][vo/gpu-next/libplacebo] [ 66] out_color = _1();
+[   0.172][d][vo/gpu-next/libplacebo] [ 67] }
+[   0.172][d][vo/gpu-next/libplacebo] Specialization constant values:
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=0: 0.250000
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=1: 0.500000
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=2: 0.001953
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=3: 0.996094
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=4: 6
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=5: 0.000000
+[   0.172][d][vo/gpu-next/libplacebo]   constant_id=6: 1.000000
+[   0.173][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.173][d][vo/gpu-next/libplacebo] Spent 1.053 ms translating SPIR-V
+[   0.176][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.176][d][vo/gpu-next/libplacebo] Spent 2.229 ms translating SPIR-V
+[   0.176][d][vo/gpu-next/libplacebo] Spent 0.005 ms compiling shader
+[   0.176][d][vo/gpu-next/libplacebo] Spent 0.537 ms creating pipeline
+[   0.176][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.176][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.176][d][vo/gpu-next/libplacebo] Spent 0.001 ms generating shader LUT
+[   0.186][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.186][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.186][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.186][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.186][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.186][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.186][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _2004;
+[   0.186][d][vo/gpu-next/libplacebo] [ 13]     layout(offset=16) vec3 _4007;
+[   0.186][d][vo/gpu-next/libplacebo] [ 14]     layout(offset=32) mat3 _4006;
+[   0.186][d][vo/gpu-next/libplacebo] [ 15] };
+[   0.186][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=0) const float _4002 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=1) const float _4003 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=2) const float _c004 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=3) const float _4004 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=4) const float _2008 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 21] layout(constant_id=5) const float _2009 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 22] layout(constant_id=6) const float _200b = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 23] layout(constant_id=7) const float _200c = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 24] layout(constant_id=8) const uint _200d = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 25] layout(constant_id=9) const float _200e = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 26] layout(constant_id=10) const float _200f = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 27] layout(constant_id=11) const float _4005 = 1; 
+[   0.186][d][vo/gpu-next/libplacebo] [ 28] layout(binding=0) uniform  sampler2D _c002;
+[   0.186][d][vo/gpu-next/libplacebo] [ 29] layout(binding=1) uniform  sampler2D _2002;
+[   0.186][d][vo/gpu-next/libplacebo] [ 30] layout(binding=2) uniform  sampler2D _2006;
+[   0.187][d][vo/gpu-next/libplacebo] [ 31] layout(location=0) in vec2 _400a;
+[   0.187][d][vo/gpu-next/libplacebo] [ 32] layout(location=0) out vec2 _c003;
+[   0.187][d][vo/gpu-next/libplacebo] [ 33] layout(location=1) in vec2 _400b;
+[   0.187][d][vo/gpu-next/libplacebo] [ 34] layout(location=1) out vec2 _2003;
+[   0.187][d][vo/gpu-next/libplacebo] [ 35] layout(location=2) in vec2 _400c;
+[   0.187][d][vo/gpu-next/libplacebo] [ 36] void main() {
+[   0.187][d][vo/gpu-next/libplacebo] [ 37] _c003 = _400a;
+[   0.187][d][vo/gpu-next/libplacebo] [ 38] _2003 = _400b;
+[   0.187][d][vo/gpu-next/libplacebo] [ 39] vec2 va_pos = _400c; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 40] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.187][d][vo/gpu-next/libplacebo] [ 41] }
+[   0.187][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.187][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.187][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.187][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.187][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.187][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.187][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _2004;
+[   0.187][d][vo/gpu-next/libplacebo] [ 13]     layout(offset=16) vec3 _4007;
+[   0.187][d][vo/gpu-next/libplacebo] [ 14]     layout(offset=32) mat3 _4006;
+[   0.187][d][vo/gpu-next/libplacebo] [ 15] };
+[   0.187][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=0) const float _4002 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=1) const float _4003 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=2) const float _c004 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=3) const float _4004 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=4) const float _2008 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 21] layout(constant_id=5) const float _2009 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 22] layout(constant_id=6) const float _200b = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 23] layout(constant_id=7) const float _200c = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 24] layout(constant_id=8) const uint _200d = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 25] layout(constant_id=9) const float _200e = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 26] layout(constant_id=10) const float _200f = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 27] layout(constant_id=11) const float _4005 = 1; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 28] layout(binding=0) uniform  sampler2D _c002;
+[   0.187][d][vo/gpu-next/libplacebo] [ 29] layout(binding=1) uniform  sampler2D _2002;
+[   0.187][d][vo/gpu-next/libplacebo] [ 30] layout(binding=2) uniform  sampler2D _2006;
+[   0.187][d][vo/gpu-next/libplacebo] [ 31] layout(location=0) in vec2 _c003;
+[   0.187][d][vo/gpu-next/libplacebo] [ 32] layout(location=1) in vec2 _2003;
+[   0.187][d][vo/gpu-next/libplacebo] [ 33] layout(location=0) out vec4 out_color;
+[   0.187][d][vo/gpu-next/libplacebo] [ 34] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 35] vec4 _c001() {
+[   0.187][d][vo/gpu-next/libplacebo] [ 36] // pl_shader_sample_direct                                  
+[   0.187][d][vo/gpu-next/libplacebo] [ 37] vec4 color = vec4(_c004) * vec4(textureLod(_c002, _c003, 0.0));   
+[   0.187][d][vo/gpu-next/libplacebo] [ 38] return color;
+[   0.187][d][vo/gpu-next/libplacebo] [ 39] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 40] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 41] #define _2007(x) (_2009 * (x) + _2008) 
+[   0.187][d][vo/gpu-next/libplacebo] [ 42] #define _200a(x) (_200c * (x) + _200b) 
+[   0.187][d][vo/gpu-next/libplacebo] [ 43] #define _2005(pos) (textureLod(_2006, vec2(\
+[   0.187][d][vo/gpu-next/libplacebo] [ 44]     _2007(vec2(pos).x)\
+[   0.187][d][vo/gpu-next/libplacebo] [ 45]    ,_200a(vec2(pos).y)\
+[   0.187][d][vo/gpu-next/libplacebo] [ 46]   ), 0.0).xyzw)
+[   0.187][d][vo/gpu-next/libplacebo] [ 47] vec4 _2001() {
+[   0.187][d][vo/gpu-next/libplacebo] [ 48] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 49] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.187][d][vo/gpu-next/libplacebo] [ 50] {
+[   0.187][d][vo/gpu-next/libplacebo] [ 51] vec2 pos = _2003, pt = _2004;
+[   0.187][d][vo/gpu-next/libplacebo] [ 52] vec2 size = vec2(textureSize(_2002, 0));
+[   0.187][d][vo/gpu-next/libplacebo] [ 53] vec2 dir = vec2(float(1), float(0));
+[   0.187][d][vo/gpu-next/libplacebo] [ 54] pt *= dir;
+[   0.187][d][vo/gpu-next/libplacebo] [ 55] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.187][d][vo/gpu-next/libplacebo] [ 56] float fcoord = dot(fcoord2, dir);
+[   0.187][d][vo/gpu-next/libplacebo] [ 57] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.187][d][vo/gpu-next/libplacebo] [ 58] vec4 ws;
+[   0.187][d][vo/gpu-next/libplacebo] [ 59] float off;
+[   0.187][d][vo/gpu-next/libplacebo] [ 60] vec2 c;
+[   0.187][d][vo/gpu-next/libplacebo] [ 61] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 62] PRECISE float wsum = 0.0;
+[   0.187][d][vo/gpu-next/libplacebo] [ 63] PRECISE vec2 ca = vec2(0.0);
+[   0.187][d][vo/gpu-next/libplacebo] [ 64] #pragma unroll 4
+[   0.187][d][vo/gpu-next/libplacebo] [ 65] for (uint n = 0u; n < _200d; n += uint(1)) {
+[   0.187][d][vo/gpu-next/libplacebo] [ 66] if (n % 4u == 0u)
+[   0.187][d][vo/gpu-next/libplacebo] [ 67] ws = _2005(vec2(float(n / 4u) / float(1), fcoord));
+[   0.187][d][vo/gpu-next/libplacebo] [ 68] off = float(n);
+[   0.187][d][vo/gpu-next/libplacebo] [ 69] c = textureLod(_2002, base + pt * off, 0.0).rg;
+[   0.187][d][vo/gpu-next/libplacebo] [ 70] ca += ws[n % 4u] * c;
+[   0.187][d][vo/gpu-next/libplacebo] [ 71] wsum += ws[n % 4u];
+[   0.187][d][vo/gpu-next/libplacebo] [ 72] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 73] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 74] ca /= wsum;
+[   0.187][d][vo/gpu-next/libplacebo] [ 75] color.rg = _200f * ca;
+[   0.187][d][vo/gpu-next/libplacebo] [ 76] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 77] return color;
+[   0.187][d][vo/gpu-next/libplacebo] [ 78] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 79] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 80] vec4 _4001() {
+[   0.187][d][vo/gpu-next/libplacebo] [ 81] vec4 color = vec4(_4003, vec2(_4002), 1.0);   
+[   0.187][d][vo/gpu-next/libplacebo] [ 82] // pass_read_image                        
+[   0.187][d][vo/gpu-next/libplacebo] [ 83] {                                         
+[   0.187][d][vo/gpu-next/libplacebo] [ 84] vec4 tmp;                                 
+[   0.187][d][vo/gpu-next/libplacebo] [ 85] tmp = vec4(_4004) * _c001(); 
+[   0.187][d][vo/gpu-next/libplacebo] [ 86] color[0] = tmp[0];
+[   0.187][d][vo/gpu-next/libplacebo] [ 87] tmp = vec4(_4005) * _2001(); 
+[   0.187][d][vo/gpu-next/libplacebo] [ 88] color[1] = tmp[0];
+[   0.187][d][vo/gpu-next/libplacebo] [ 89] color[2] = tmp[1];
+[   0.187][d][vo/gpu-next/libplacebo] [ 90] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 91] // pl_shader_decode_color 
+[   0.187][d][vo/gpu-next/libplacebo] [ 92] { 
+[   0.187][d][vo/gpu-next/libplacebo] [ 93] color.rgb = _4006 * color.rgb + _4007; 
+[   0.187][d][vo/gpu-next/libplacebo] [ 94] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 95] return color;
+[   0.187][d][vo/gpu-next/libplacebo] [ 96] }
+[   0.187][d][vo/gpu-next/libplacebo] [ 97] 
+[   0.187][d][vo/gpu-next/libplacebo] [ 98] void main() {
+[   0.187][d][vo/gpu-next/libplacebo] [ 99] out_color = _4001();
+[   0.187][d][vo/gpu-next/libplacebo] [100] }
+[   0.187][d][vo/gpu-next/libplacebo] Specialization constant values:
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=0: 0.501961
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=1: 0.062745
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=2: 1.000000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=3: 1.000000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=4: 0.250000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=5: 0.500000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=6: 0.001953
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=7: 0.996094
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=8: 6
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=9: 0.000000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=10: 1.000000
+[   0.187][d][vo/gpu-next/libplacebo]   constant_id=11: 1.000000
+[   0.188][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.188][d][vo/gpu-next/libplacebo] Spent 1.274 ms translating SPIR-V
+[   0.191][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.191][d][vo/gpu-next/libplacebo] Spent 2.937 ms translating SPIR-V
+[   0.191][d][vo/gpu-next/libplacebo] Spent 0.009 ms compiling shader
+[   0.192][d][vo/gpu-next/libplacebo] Spent 0.609 ms creating pipeline
+[   0.192][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.192][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.192][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.192][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.192][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.192][d][vo/gpu-next/libplacebo] [ 11] layout(binding=0) uniform  sampler2D _2;
+[   0.192][d][vo/gpu-next/libplacebo] [ 12] layout(location=0) in vec2 _8;
+[   0.192][d][vo/gpu-next/libplacebo] [ 13] layout(location=1) in vec2 _9;
+[   0.192][d][vo/gpu-next/libplacebo] [ 14] layout(location=1) out vec2 _5;
+[   0.192][d][vo/gpu-next/libplacebo] [ 15] layout(location=2) in vec4 _a;
+[   0.192][d][vo/gpu-next/libplacebo] [ 16] layout(location=2) out vec4 _6;
+[   0.192][d][vo/gpu-next/libplacebo] [ 17] void main() {
+[   0.192][d][vo/gpu-next/libplacebo] [ 18] vec2 va_pos = _8; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 19] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.192][d][vo/gpu-next/libplacebo] [ 20] _5 = _9;
+[   0.192][d][vo/gpu-next/libplacebo] [ 21] _6 = _a;
+[   0.192][d][vo/gpu-next/libplacebo] [ 22] }
+[   0.192][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.192][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.192][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.192][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.192][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.192][d][vo/gpu-next/libplacebo] [ 11] layout(binding=0) uniform  sampler2D _2;
+[   0.192][d][vo/gpu-next/libplacebo] [ 12] layout(location=1) in vec2 _5;
+[   0.192][d][vo/gpu-next/libplacebo] [ 13] layout(location=2) in vec4 _6;
+[   0.192][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) out vec4 out_color;
+[   0.192][d][vo/gpu-next/libplacebo] [ 15] #define pos _4
+[   0.192][d][vo/gpu-next/libplacebo] [ 16] #define coord _5
+[   0.192][d][vo/gpu-next/libplacebo] [ 17] #define osd_color _6
+[   0.192][d][vo/gpu-next/libplacebo] [ 18] 
+[   0.192][d][vo/gpu-next/libplacebo] [ 19] vec4 _1() {
+[   0.192][d][vo/gpu-next/libplacebo] [ 20] // overlay 
+[   0.192][d][vo/gpu-next/libplacebo] [ 21] vec4 color = osd_color; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 22] // pl_shader_decode_color 
+[   0.192][d][vo/gpu-next/libplacebo] [ 23] { 
+[   0.192][d][vo/gpu-next/libplacebo] [ 24] }
+[   0.192][d][vo/gpu-next/libplacebo] [ 25] // pl_shader_encode_color 
+[   0.192][d][vo/gpu-next/libplacebo] [ 26] { 
+[   0.192][d][vo/gpu-next/libplacebo] [ 27] }
+[   0.192][d][vo/gpu-next/libplacebo] [ 28] color.a *= textureLod(_2, coord, 0.0).r; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 29] vec4 _3 = color;                 
+[   0.192][d][vo/gpu-next/libplacebo] [ 30] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.192][d][vo/gpu-next/libplacebo] [ 31] color[0] = _3[0]; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 32] color[1] = _3[1]; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 33] color[2] = _3[2]; 
+[   0.192][d][vo/gpu-next/libplacebo] [ 34] color.a = clamp(_3.a, 0.0, 1.0); 
+[   0.192][d][vo/gpu-next/libplacebo] [ 35] return color;
+[   0.192][d][vo/gpu-next/libplacebo] [ 36] }
+[   0.192][d][vo/gpu-next/libplacebo] [ 37] 
+[   0.192][d][vo/gpu-next/libplacebo] [ 38] void main() {
+[   0.192][d][vo/gpu-next/libplacebo] [ 39] out_color = _1();
+[   0.192][d][vo/gpu-next/libplacebo] [ 40] }
+[   0.193][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.193][d][vo/gpu-next/libplacebo] Spent 1.183 ms translating SPIR-V
+[   0.195][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.195][d][vo/gpu-next/libplacebo] Spent 1.235 ms translating SPIR-V
+[   0.195][d][vo/gpu-next/libplacebo] Spent 0.004 ms compiling shader
+[   0.204][d][vo/gpu-next/libplacebo] Spent 9.066 ms creating pipeline
+[   0.204][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.204][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: src/renderer.c:2893
+[   0.204][d][vo/gpu-next/libplacebo] Allocating 14745600 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/utils/upload.c:250
+[   0.204][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.204][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.204][d][vo/gpu-next/libplacebo] Spent 0.042 ms allocating slab
+[   0.210][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.210][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.210][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.210][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.210][d][vo/gpu-next/libplacebo] [ 11] layout(binding=0) uniform  sampler2D _2;
+[   0.210][d][vo/gpu-next/libplacebo] [ 12] layout(location=0) in vec2 _6;
+[   0.210][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) out vec2 _3;
+[   0.210][d][vo/gpu-next/libplacebo] [ 14] layout(location=1) in vec2 _7;
+[   0.210][d][vo/gpu-next/libplacebo] [ 15] void main() {
+[   0.210][d][vo/gpu-next/libplacebo] [ 16] _3 = _6;
+[   0.210][d][vo/gpu-next/libplacebo] [ 17] vec2 va_pos = _7; 
+[   0.210][d][vo/gpu-next/libplacebo] [ 18] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.210][d][vo/gpu-next/libplacebo] [ 19] }
+[   0.210][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.210][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.210][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.210][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.211][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.211][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.211][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.211][d][vo/gpu-next/libplacebo] [ 11] layout(binding=0) uniform  sampler2D _2;
+[   0.211][d][vo/gpu-next/libplacebo] [ 12] layout(location=0) in vec2 _3;
+[   0.211][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) out vec4 out_color;
+[   0.211][d][vo/gpu-next/libplacebo] [ 14] 
+[   0.211][d][vo/gpu-next/libplacebo] [ 15] vec4 _1() {
+[   0.211][d][vo/gpu-next/libplacebo] [ 16] vec4 color;                   
+[   0.211][d][vo/gpu-next/libplacebo] [ 17] // pl_render_image_mix        
+[   0.211][d][vo/gpu-next/libplacebo] [ 18] {                             
+[   0.211][d][vo/gpu-next/libplacebo] [ 19] color = textureLod(_2, _3, 0.0); 
+[   0.211][d][vo/gpu-next/libplacebo] [ 20] } 
+[   0.211][d][vo/gpu-next/libplacebo] [ 21] return color;
+[   0.211][d][vo/gpu-next/libplacebo] [ 22] }
+[   0.211][d][vo/gpu-next/libplacebo] [ 23] 
+[   0.211][d][vo/gpu-next/libplacebo] [ 24] void main() {
+[   0.211][d][vo/gpu-next/libplacebo] [ 25] out_color = _1();
+[   0.211][d][vo/gpu-next/libplacebo] [ 26] }
+[   0.211][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.211][d][vo/gpu-next/libplacebo] Spent 1.397 ms translating SPIR-V
+[   0.212][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.212][d][vo/gpu-next/libplacebo] Spent 0.955 ms translating SPIR-V
+[   0.212][d][vo/gpu-next/libplacebo] Spent 0.005 ms compiling shader
+[   0.212][d][vo/gpu-next/libplacebo] Spent 0.160 ms creating pipeline
+[   0.212][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.213][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.224][v][vo/gpu-next/libplacebo] Spent 11.686 ms generating shader LUT
+[   0.224][d][vo/gpu-next/libplacebo] Allocating 247680 memory of type 0xf (id 0) in heap 0: ../src/libplacebo/src/gpu/utils.c:576
+[   0.224][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   0.224][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   0.224][d][vo/gpu-next/libplacebo] Spent 0.027 ms allocating slab
+[   0.224][v][vo/gpu-next/libplacebo] Dithering to 8 bit depth
+[   0.224][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.224][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.224][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.224][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.224][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.224][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.224][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _4;
+[   0.224][d][vo/gpu-next/libplacebo] [ 13]     layout(offset=8) vec2 _6;
+[   0.224][d][vo/gpu-next/libplacebo] [ 14]     layout(offset=16) mat2 _5;
+[   0.224][d][vo/gpu-next/libplacebo] [ 15] };
+[   0.224][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=0) const float _9 = 1; 
+[   0.224][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=1) const float _a = 1; 
+[   0.224][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=2) const float _b = 1; 
+[   0.224][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=3) const float _c = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=4) const float _d = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 21] layout(constant_id=5) const float _f = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 22] layout(constant_id=6) const float _10 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 23] layout(constant_id=7) const float _11 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 24] layout(constant_id=8) const float _12 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 25] layout(constant_id=9) const float _13 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 26] layout(constant_id=10) const float _14 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 27] layout(constant_id=11) const float _15 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 28] layout(constant_id=12) const float _16 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 29] layout(binding=0) uniform  sampler2D _3;
+[   0.225][d][vo/gpu-next/libplacebo] [ 30] layout(binding=1) uniform  sampler2D _8;
+[   0.225][d][vo/gpu-next/libplacebo] [ 31] layout(location=0) in vec2 _19;
+[   0.225][d][vo/gpu-next/libplacebo] [ 32] layout(location=0) out vec2 _2;
+[   0.225][d][vo/gpu-next/libplacebo] [ 33] layout(location=1) in vec2 _1a;
+[   0.225][d][vo/gpu-next/libplacebo] [ 34] void main() {
+[   0.225][d][vo/gpu-next/libplacebo] [ 35] _2 = _19;
+[   0.225][d][vo/gpu-next/libplacebo] [ 36] vec2 va_pos = _1a; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 37] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 38] }
+[   0.225][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.225][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.225][d][vo/gpu-next/libplacebo] [  2] #extension GL_KHR_shader_subgroup_basic : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  3] #extension GL_KHR_shader_subgroup_vote : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  4] #extension GL_KHR_shader_subgroup_arithmetic : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  5] #extension GL_KHR_shader_subgroup_ballot : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  6] #extension GL_KHR_shader_subgroup_shuffle : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  7] #extension GL_KHR_shader_subgroup_clustered : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  8] #extension GL_KHR_shader_subgroup_quad : enable 
+[   0.225][d][vo/gpu-next/libplacebo] [  9] #extension GL_ARB_texture_gather : enable
+[   0.225][d][vo/gpu-next/libplacebo] [ 10] #define PRECISE precise 
+[   0.225][d][vo/gpu-next/libplacebo] [ 11] layout(std430, push_constant) uniform PushC {
+[   0.225][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=0) vec2 _4;
+[   0.225][d][vo/gpu-next/libplacebo] [ 13]     layout(offset=8) vec2 _6;
+[   0.225][d][vo/gpu-next/libplacebo] [ 14]     layout(offset=16) mat2 _5;
+[   0.225][d][vo/gpu-next/libplacebo] [ 15] };
+[   0.225][d][vo/gpu-next/libplacebo] [ 16] layout(constant_id=0) const float _9 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 17] layout(constant_id=1) const float _a = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 18] layout(constant_id=2) const float _b = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 19] layout(constant_id=3) const float _c = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 20] layout(constant_id=4) const float _d = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 21] layout(constant_id=5) const float _f = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 22] layout(constant_id=6) const float _10 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 23] layout(constant_id=7) const float _11 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 24] layout(constant_id=8) const float _12 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 25] layout(constant_id=9) const float _13 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 26] layout(constant_id=10) const float _14 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 27] layout(constant_id=11) const float _15 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 28] layout(constant_id=12) const float _16 = 1; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 29] layout(binding=0) uniform  sampler2D _3;
+[   0.225][d][vo/gpu-next/libplacebo] [ 30] layout(binding=1) uniform  sampler2D _8;
+[   0.225][d][vo/gpu-next/libplacebo] [ 31] layout(location=0) in vec2 _2;
+[   0.225][d][vo/gpu-next/libplacebo] [ 32] layout(location=0) out vec4 out_color;
+[   0.225][d][vo/gpu-next/libplacebo] [ 33] 
+[   0.225][d][vo/gpu-next/libplacebo] [ 34] #define _7(pos) (texelFetch(_8, ivec2(pos), 0).x)
+[   0.225][d][vo/gpu-next/libplacebo] [ 35] vec4 _1() {
+[   0.225][d][vo/gpu-next/libplacebo] [ 36] 
+[   0.225][d][vo/gpu-next/libplacebo] [ 37] vec4 color;
+[   0.225][d][vo/gpu-next/libplacebo] [ 38] {
+[   0.225][d][vo/gpu-next/libplacebo] [ 39] vec2 pos = _5 * _2 + _6;
+[   0.225][d][vo/gpu-next/libplacebo] [ 40] vec2 pt = _4;
+[   0.225][d][vo/gpu-next/libplacebo] [ 41] color = texture(_3, pos);
+[   0.225][d][vo/gpu-next/libplacebo] [ 42] }
+[   0.225][d][vo/gpu-next/libplacebo] [ 43] // pl_shader_encode_color 
+[   0.225][d][vo/gpu-next/libplacebo] [ 44] { 
+[   0.225][d][vo/gpu-next/libplacebo] [ 45] }
+[   0.225][d][vo/gpu-next/libplacebo] [ 46] // pl_shader_dither 
+[   0.225][d][vo/gpu-next/libplacebo] [ 47] {                    
+[   0.225][d][vo/gpu-next/libplacebo] [ 48] float bias;          
+[   0.225][d][vo/gpu-next/libplacebo] [ 49] vec2 pos = fract(gl_FragCoord.xy * 1.0/_9); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 50] bias = _7(ivec2(pos * _a));
+[   0.225][d][vo/gpu-next/libplacebo] [ 51] const float scale = _b; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 52] color = mix(color, vec4(0.0), lessThan(abs(color), vec4(1e-5))); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 53] color = scale * color + vec4(bias);   
+[   0.225][d][vo/gpu-next/libplacebo] [ 54] color = floor(color) * (1.0 / scale); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 55] } 
+[   0.225][d][vo/gpu-next/libplacebo] [ 56] color.rgba = round(color.rgba * _d) * _c; 
+[   0.225][d][vo/gpu-next/libplacebo] [ 57] vec4 _e = color;                 
+[   0.225][d][vo/gpu-next/libplacebo] [ 58] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 59] color[0] = clamp(_e[0], _10, _f); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 60] color[1] = clamp(_e[1], _12, _11); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 61] color[2] = clamp(_e[2], _14, _13); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 62] color[3] = clamp(_e[3], _16, _15); 
+[   0.225][d][vo/gpu-next/libplacebo] [ 63] return color;
+[   0.225][d][vo/gpu-next/libplacebo] [ 64] }
+[   0.225][d][vo/gpu-next/libplacebo] [ 65] 
+[   0.225][d][vo/gpu-next/libplacebo] [ 66] void main() {
+[   0.225][d][vo/gpu-next/libplacebo] [ 67] out_color = _1();
+[   0.225][d][vo/gpu-next/libplacebo] [ 68] }
+[   0.225][d][vo/gpu-next/libplacebo] Specialization constant values:
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=0: 64.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=1: 64.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=2: 255.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=3: 0.003922
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=4: 255.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=5: 1.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=6: 0.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=7: 1.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=8: 0.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=9: 1.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=10: 0.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=11: 1.000000
+[   0.225][d][vo/gpu-next/libplacebo]   constant_id=12: 0.000000
+[   0.227][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.227][d][vo/gpu-next/libplacebo] Spent 1.441 ms translating SPIR-V
+[   0.229][d][vo/gpu-next/libplacebo] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.229][d][vo/gpu-next/libplacebo] Spent 2.316 ms translating SPIR-V
+[   0.229][d][vo/gpu-next/libplacebo] Spent 0.006 ms compiling shader
+[   0.230][d][vo/gpu-next/libplacebo] Spent 0.633 ms creating pipeline
+[   0.230][d][vo/gpu-next/libplacebo] Pass statistics: size 0, SPIR-V: vert 0 frag 0 comp 0
+[   0.239][v][cplayer] first video frame after restart shown
+[   0.239][d][cplayer] starting video playback
+[   0.239][v][cplayer] playback restart complete @ 0.000000, audio=eof, video=playing (paused)
+[   0.241][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: src/renderer.c:4151
+[   0.265][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.266][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.266][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.266][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.267][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.267][d][global] user path: '~~/menu.conf' -> 'menu.conf'
+[   0.267][d][osc] osc_init
+[   0.268][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.268][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.268][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.268][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.268][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"t":0,"b":0} -> 1
+[   0.272][v][ao/pulse] Library version: 17.0.0
+[   0.272][v][ao/pulse] Proto: 35
+[   0.272][v][ao/pulse] Server proto: 35
+[   4.141][d][cplayer] Run command: quit, flags=73, args=[code="4"]
+[   4.141][v][cplayer] EOF code: 5
+[   4.141][v][cplayer] Running hook: osc/on_unload
+[   4.141][d][vd] Uninit decoder.
+[   4.144][v][cplayer] finished playback, success (reason 3)
+[   4.144][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   4.145][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   4.145][i][cplayer] Exiting... (Quit)
+[   4.145][d][dnd] Destroying client handle...
+[   4.145][d][positioning] Destroying client handle...
+[   4.145][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   4.145][d][ytdl_hook] Destroying client handle...
+[   4.145][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   4.145][d][commands] Destroying client handle...
+[   4.145][d][cplayer] Run command: del, flags=64, args=[name="user-data/osc"]
+[   4.146][d][stats] Destroying client handle...
+[   4.146][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   4.146][d][context_menu] Destroying client handle...
+[   4.146][d][console] Destroying client handle...
+[   4.147][d][osc] Destroying client handle...
+[   4.147][d][select] Destroying client handle...
+[   4.165][d][vo/gpu-next/libplacebo] Waiting for remaining commands...
+[   4.166][d][vo/gpu-next/libplacebo] Memory heaps supported by device:
+[   4.166][d][vo/gpu-next/libplacebo]     0: flags 0x1 size   23G
+[   4.166][d][vo/gpu-next/libplacebo] Memory types supported by device:
+[   4.166][d][vo/gpu-next/libplacebo]     0: flags 0xf heap 0
+[   4.166][d][vo/gpu-next/libplacebo] Memory pool 0:
+[   4.166][d][vo/gpu-next/libplacebo]     Compatible types: 0xffffffff
+[   4.166][d][vo/gpu-next/libplacebo]     Required flags: 0x2
+[   4.166][d][vo/gpu-next/libplacebo]     Optimal flags: 0x8
+[   4.166][d][vo/gpu-next/libplacebo]     Buffer flags: 0x3
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  0:        1 x 1444K:     0 used     0 res 1444K alloc from heap 0, efficiency 100.00%  [unknown]
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  1:        3 x 1444K:     0 used     0 res 2888K alloc from heap 0, efficiency 100.00%  [unknown]
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  2:        f x 1444K:     0 used     0 res 5776K alloc from heap 0, efficiency 100.00%  [unknown]
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  3:       ff x 1444K:     0 used     0 res   11M alloc from heap 0, efficiency 100.00%  [unknown]
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  4:     ffff x 1444K:     0 used     0 res   22M alloc from heap 0, efficiency 100.00%  [unknown]
+[   4.166][d][vo/gpu-next/libplacebo]     Pool summary:     0 used     0 res   43M alloc, efficiency 100.00%, utilization 0.00%
+[   4.166][d][vo/gpu-next/libplacebo] Memory pool 1:
+[   4.166][d][vo/gpu-next/libplacebo]     Compatible types: 0x1
+[   4.166][d][vo/gpu-next/libplacebo]     Optimal flags: 0x1
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  0:        1 x  900K:     0 used     0 res  900K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/utils/upload.c:250]
+[   4.166][d][vo/gpu-next/libplacebo]     Slab  1:        1 x  228K:     0 used     0 res  228K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/utils/upload.c:250]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  2:        3 x  228K:     0 used     0 res  456K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/utils/upload.c:250]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  3:       7f x   36K:     0 used     0 res  252K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/utils/upload.c:250]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  4:        1 x 7200K:     0 used     0 res 7200K alloc from heap 0, efficiency 100.00%  [src/renderer.c:4151]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  5:        1 x  452K:     0 used     0 res  452K alloc from heap 0, efficiency 100.00%  [src/renderer.c:1869]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  6:     ffff x   16K:     0 used     0 res  256K alloc from heap 0, efficiency 100.00%  [src/shaders/dithering.c:158]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  7:        1 x 1800K:     0 used     0 res 1800K alloc from heap 0, efficiency 100.00%  [src/renderer.c:800]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  8:        3 x 7200K:     0 used     0 res   14M alloc from heap 0, efficiency 100.00%  [src/renderer.c:4151]
+[   4.167][d][vo/gpu-next/libplacebo]     Pool summary:     0 used     0 res   25M alloc, efficiency 100.00%, utilization 0.00%
+[   4.167][d][vo/gpu-next/libplacebo] Memory pool 2:
+[   4.167][d][vo/gpu-next/libplacebo]     Compatible types: 0xffffffff
+[   4.167][d][vo/gpu-next/libplacebo]     Required flags: 0x1
+[   4.167][d][vo/gpu-next/libplacebo]     Optimal flags: 0x2
+[   4.167][d][vo/gpu-next/libplacebo]     Buffer flags: 0xc3
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  0: 3fffffffffffffff x  4224:     0 used     0 res  255K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/gpu/utils.c:1175]
+[   4.167][d][vo/gpu-next/libplacebo]     Pool summary:     0 used     0 res  255K alloc, efficiency 100.00%, utilization 0.00%
+[   4.167][d][vo/gpu-next/libplacebo] Memory pool 3:
+[   4.167][d][vo/gpu-next/libplacebo]     Compatible types: 0xffffffff
+[   4.167][d][vo/gpu-next/libplacebo]     Optimal flags: 0x3
+[   4.167][d][vo/gpu-next/libplacebo]     Buffer flags: 0x3
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  0: 7fffffff x  8448:     0 used     0 res  255K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/gpu/utils.c:576]
+[   4.167][d][vo/gpu-next/libplacebo]     Slab  1:     7fff x   16K:     0 used     0 res  241K alloc from heap 0, efficiency 100.00%  [../src/libplacebo/src/gpu/utils.c:576]
+[   4.167][d][vo/gpu-next/libplacebo]     Pool summary:     0 used     0 res  497K alloc, efficiency 100.00%, utilization 0.00%
+[   4.167][d][vo/gpu-next/libplacebo] Memory summary:     0 used     0 res   69M alloc, efficiency 100.00%, utilization 0.00%, max page: 1501M
+[   4.167][d][vo/gpu-next/libplacebo] Freeing slab of size 1444K
+[   4.167][d][vo/gpu-next/libplacebo] Freeing slab of size 2888K
+[   4.167][d][vo/gpu-next/libplacebo] Freeing slab of size 5776K
+[   4.167][d][vo/gpu-next/libplacebo] Freeing slab of size   11M
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size   22M
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size  900K
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size  228K
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size  456K
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size  252K
+[   4.168][d][vo/gpu-next/libplacebo] Freeing slab of size 7200K
+[   4.169][d][vo/gpu-next/libplacebo] Freeing slab of size  452K
+[   4.169][d][vo/gpu-next/libplacebo] Freeing slab of size  256K
+[   4.169][d][vo/gpu-next/libplacebo] Freeing slab of size 1800K
+[   4.169][d][vo/gpu-next/libplacebo] Freeing slab of size   14M
+[   4.170][d][vo/gpu-next/libplacebo] Freeing slab of size  255K
+[   4.170][d][vo/gpu-next/libplacebo] Freeing slab of size  255K
+[   4.170][d][vo/gpu-next/libplacebo] Freeing slab of size  241K
+[   4.181][d][vo/gpu-next/x11] uninit ...
