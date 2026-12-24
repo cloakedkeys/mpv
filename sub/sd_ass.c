@@ -941,7 +941,10 @@ static struct pl_color_space get_script_color(const ASS_Track *track)
         [ASS_TRANSFER_HLG]      = PL_COLOR_TRC_HLG,
         [ASS_TRANSFER_LINEAR]   = PL_COLOR_TRC_LINEAR,
     };
-    struct pl_color_space color = { .hdr.max_luma = track->ReferenceWhite };
+    struct pl_color_space color = {0};
+    // Has to be brighter than black for tone and gamut mapping
+    if (track->ReferenceWhite)
+        color.hdr.max_luma = MPMAX(track->ReferenceWhite, 1);
     if (track->ColorPrimaries < MP_ARRAY_SIZE(primaries))
         color.primaries = primaries[track->ColorPrimaries];
     if (track->TransferFunction < MP_ARRAY_SIZE(transfers))
