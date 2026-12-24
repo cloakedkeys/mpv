@@ -2717,9 +2717,10 @@ Subtitles
     - Other scripts on SDR video are only converted for ``Color Match: Generic``.
 
     With ``--vo=gpu-next``, typesetting for HDR is blended with HDR video before
-    tone mapping. If ``--interpolation`` or ``--blend-subtitles`` are used, or the
-    video is rotated, it's blended afterwards. Colors of transparent parts then
-    differ, unless the display supports the full brightness of the video.
+    tone mapping. With ``--interpolation``, it's interpolated like the video. If
+    ``--blend-subtitles`` is used and the video is rotated or flipped, it's
+    blended afterwards. Colors of transparent parts then differ, unless the
+    display supports the full brightness of the video.
 
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This requires

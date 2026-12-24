@@ -234,6 +234,10 @@ void osd_set_text(struct osd_state *osd, const char *text);
 void osd_set_sub(struct osd_state *osd, int index, struct dec_sub *dec_sub);
 
 bool osd_get_render_subs_in_filter(struct osd_state *osd);
+
+// Whether any subtitles can contain parts of SUBBITMAP_REGIONS using
+// SUB_COLOR_VIDEO on HDR video.
+bool osd_has_hdr_typesetting(struct osd_state *osd);
 void osd_set_render_subs_in_filter(struct osd_state *osd, bool s);
 void osd_set_force_video_pts(struct osd_state *osd, double video_pts);
 double osd_get_force_video_pts(struct osd_state *osd);
