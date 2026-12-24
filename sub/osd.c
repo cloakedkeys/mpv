@@ -323,16 +323,20 @@ static struct sub_bitmaps *render_object(struct osd_state *osd,
     if (!sub_formats[format] || osd->opts->force_rgba_osd)
         format = SUBBITMAP_BGRA;
 
+    int sub_format = format;
+    if (sub_formats[SUBBITMAP_REGIONS] && !osd->opts->force_rgba_osd)
+        sub_format = SUBBITMAP_REGIONS;
+
     struct sub_bitmaps *res = NULL;
 
     check_obj_resize(osd, osdres, obj);
 
     if (obj->type == OSDTYPE_SUB) {
         if (obj->sub && sub_is_primary_visible(obj->sub))
-            res = sub_get_bitmaps(obj->sub, obj->vo_res, format, video_pts);
+            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format, video_pts);
     } else if (obj->type == OSDTYPE_SUB2) {
         if (obj->sub && sub_is_secondary_visible(obj->sub))
-            res = sub_get_bitmaps(obj->sub, obj->vo_res, format, video_pts);
+            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format, video_pts);
     } else if (obj->type == OSDTYPE_EXTERNAL2 ||
                obj->type == OSDTYPE_DISC_MENU) {
         if (obj->image_overlay && obj->image_overlay->format) {

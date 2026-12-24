@@ -2695,6 +2695,21 @@ Subtitles
     ``complex`` is the default. If libass hasn't been compiled against HarfBuzz,
     libass silently reverts to ``simple``.
 
+``--sub-ass-compositor=<yes|no>``
+    Let libass blend ASS subtitles into a few images, instead of drawing a list
+    of masks with one color each (default: no). This is experimental, and has no
+    effect if libass doesn't support it. It works with all VOs, and
+    ``--vo=gpu-next`` only uploads images which have changed.
+
+    Subtitles are blended in their own color space before converting them to the
+    one of the display. Hence, transparent overlapping text can look slightly
+    different if these are not the same.
+
+``--sub-ass-color-glyphs=<yes|no>``
+    Use the colors of fonts, e.g. for emoji (default: yes). This requires
+    ``--sub-ass-compositor``. Not compatible with VSFilter: emoji can use
+    another font than without this option.
+
 ``--sub-ass-prune-delay=<-1|seconds>``
     Set the delay for automatic pruning of events from memory in libass. When
     enabled, subtitle events are removed from memory once their end timestamp is

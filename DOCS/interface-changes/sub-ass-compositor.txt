@@ -1,0 +1,1 @@
+add `--sub-ass-compositor` and `--sub-ass-color-glyphs`

@@ -20,6 +20,7 @@
 #include <string.h>
 #include <math.h>
 #include <limits.h>
+#include <stdatomic.h>
 
 #include <libavutil/common.h>
 #include <ass/ass.h>
@@ -41,6 +42,21 @@
 #include "packer.h"
 #include "sd.h"
 
+// Conversion of colors done by VSFilter compatibility
+struct mangle_matrices {
+    struct pl_transform3x3 rgb2yuv, yuv2rgb;
+};
+
+#if HAVE_ASS_COMPOSITOR
+struct compositor_colors {
+    bool mangle;
+    struct mangle_matrices matrices;
+    bool map_fonts;
+    struct pl_color_space font_target;
+    pl_matrix3x3 font_primaries;
+};
+#endif
+
 struct sd_ass_priv {
     struct ass_library *ass_library;
     struct ass_renderer *ass_renderer;
@@ -58,6 +74,14 @@ struct sd_ass_priv {
     struct mp_image_params video_params;
     struct mp_image_params last_params;
     struct mp_osd_res osd;
+#if HAVE_ASS_COMPOSITOR
+    ASS_Compositor *compositor;
+    enum sub_bitmap_format compositor_format;
+    uint64_t compositor_id;
+    bool colors_configured;
+    struct compositor_colors colors;
+    struct sub_bitmap *regions;
+#endif
     struct seen_packet *seen_packets;
     int num_seen_packets;
     bool check_animated;
@@ -97,6 +121,8 @@ const struct m_sub_options mp_sub_filter_opts = {
     .change_flags = UPDATE_SUB_FILT,
 };
 
+static bool get_mangle_matrices(struct sd *sd, struct mangle_matrices *m);
+static void mangle_color(struct mangle_matrices *m, int rgb[3]);
 static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts);
 static void fill_plaintext(struct sd *sd, double pts);
 
@@ -229,12 +255,22 @@ static void filters_init(struct sd *sd)
     }
 }
 
+// Has to be called before destroying the renderer.
+static void destroy_compositor(struct sd_ass_priv *ctx)
+{
+#if HAVE_ASS_COMPOSITOR
+    ass_compositor_free(ctx->compositor);
+    ctx->compositor = NULL;
+#endif
+}
+
 static void enable_output(struct sd *sd, bool enable)
 {
     struct sd_ass_priv *ctx = sd->priv;
     if (enable == !!ctx->ass_renderer)
         return;
     if (ctx->ass_renderer) {
+        destroy_compositor(ctx);
         ass_renderer_done(ctx->ass_renderer);
         ctx->ass_renderer = NULL;
     } else {
@@ -611,6 +647,10 @@ static void configure_ass(struct sd *sd, struct mp_osd_res *dim,
         mp_ass_set_style(track->styles + track->default_style,
                          track->PlayResY, opts->sub_style);
     }
+#if HAVE_ASS_COMPOSITOR
+    ass_track_set_feature(track, ASS_FEATURE_COLOR_GLYPHS,
+                          opts->ass_compositor && opts->ass_color_glyphs);
+#endif
     ass_set_font_scale(priv, set_font_scale);
     ass_set_hinting(priv, set_hinting);
     ass_set_line_spacing(priv, set_line_spacing);
@@ -735,6 +775,135 @@ static long long find_timestamp(struct sd *sd, double pts)
 
 #undef END
 
+#if HAVE_ASS_COMPOSITOR
+static void convert_color(float rgb[3], ASS_ColorSource source, void *data)
+{
+    struct compositor_colors *c = data;
+    if (source == ASS_COLOR_SCRIPT && c->mangle) {
+        int color[3];
+        for (int n = 0; n < 3; n++)
+            color[n] = lrintf(rgb[n] * 255);
+        mangle_color(&c->matrices, color);
+        for (int n = 0; n < 3; n++)
+            rgb[n] = color[n] / 255.0f;
+    } else if (source == ASS_COLOR_FONT && c->map_fonts) {
+        pl_color_linearize(&pl_color_space_srgb, rgb);
+        pl_matrix3x3_apply(&c->font_primaries, rgb);
+        pl_color_delinearize(&c->font_target, rgb);
+    }
+}
+
+// VOs assume that subtitles use the color space of SDR video if
+// sub_bitmaps.video_color_space is set. This is right for colors from the ASS
+// file only, so convert those from fonts to it.
+static void configure_colors(struct sd *sd, bool video_color_space)
+{
+    struct sd_ass_priv *ctx = sd->priv;
+    struct compositor_colors *c = &ctx->colors;
+    *c = (struct compositor_colors){0};
+
+    if (video_color_space) {
+        c->mangle = get_mangle_matrices(sd, &c->matrices);
+
+        struct pl_color_space video = {
+            .primaries = ctx->video_params.color.primaries,
+            .transfer = ctx->video_params.color.transfer,
+        };
+        if (ctx->compositor_format == SUBBITMAP_REGIONS &&
+            video.primaries && video.transfer &&
+            !pl_color_transfer_is_hdr(video.transfer) &&
+            !pl_color_space_equal(&video, &pl_color_space_srgb))
+        {
+            c->map_fonts = true;
+            c->font_target = video;
+            c->font_primaries = pl_get_color_mapping_matrix(
+                pl_raw_primaries_get(PL_COLOR_PRIM_BT_709),
+                pl_raw_primaries_get(video.primaries),
+                PL_INTENT_RELATIVE_COLORIMETRIC);
+        }
+    }
+
+    ass_compositor_set_color_func(ctx->compositor,
+                                  c->mangle || c->map_fonts ? convert_color : NULL, c);
+    ctx->colors_configured = true;
+}
+
+static void unref_frame(void *frame)
+{
+    ass_frame_unref(frame);
+}
+
+static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *track,
+                                                  long long ts, int format,
+                                                  bool video_color_space)
+{
+    static _Atomic uint64_t last_id;
+    struct sd_ass_priv *ctx = sd->priv;
+
+    if (format != SUBBITMAP_REGIONS)
+        format = SUBBITMAP_BGRA;
+
+    if (!ctx->compositor) {
+        ctx->compositor = ass_compositor_new(ctx->ass_renderer, ASS_PIXFMT_BGRA8);
+        if (!ctx->compositor)
+            return NULL;
+        ctx->compositor_format = SUBBITMAP_EMPTY;
+        ctx->compositor_id = atomic_fetch_add(&last_id, 1) + 1;
+    }
+    bool new_format = ctx->compositor_format != format;
+    if (new_format) {
+        ctx->compositor_format = format;
+        ctx->colors_configured = false;
+    }
+    if (!ctx->colors_configured)
+        configure_colors(sd, video_color_space);
+
+    int changed;
+    const ASS_Frame *frame = ass_compositor_render(ctx->compositor, track, ts, &changed);
+    if (!frame) {
+        MP_ERR(sd, "Failed to render subtitles.\n");
+        return NULL;
+    }
+    changed |= new_format;
+
+    struct sub_bitmaps imgs = {
+        .format = format,
+        .change_id = !!changed,
+        .id_space = ctx->compositor_id,
+        // Other VOs don't expect SUBBITMAP_BGRA to be text in this color space.
+        .video_color_space = video_color_space && format == SUBBITMAP_REGIONS,
+    };
+    for (const ASS_Region *r = frame->regions; r; r = r->next) {
+        MP_TARRAY_APPEND(ctx, ctx->regions, imgs.num_parts, (struct sub_bitmap) {
+            .bitmap = (void *)r->bitmap,
+            .stride = r->stride,
+            .w = r->w, .h = r->h,
+            .x = r->dst_x, .y = r->dst_y,
+            .dw = r->w, .dh = r->h,
+            .id = r->id,
+        });
+    }
+    imgs.parts = ctx->regions;
+
+    struct sub_bitmaps *res = NULL;
+    if (format == SUBBITMAP_REGIONS) {
+        // No copy, the frame is kept as long as there are references to this.
+        imgs.packed = mp_image_new_custom_ref(NULL, (void *)frame, unref_frame);
+        if (imgs.packed) {
+            frame = NULL;
+            res = sub_bitmaps_copy(&ctx->copy_cache, &imgs);
+            talloc_free(imgs.packed);
+        }
+    } else {
+        struct sub_bitmaps packed;
+        mp_sub_packer_pack_bgra(ctx->packer, &imgs, changed, &packed);
+        res = sub_bitmaps_copy(&ctx->copy_cache, &packed);
+    }
+    ass_frame_unref(frame);
+    return res;
+}
+#endif
+
 static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
                                        int format, double pts)
 {
@@ -789,8 +958,19 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
     if (no_ass)
         fill_plaintext(sd, pts);
 
+#if HAVE_ASS_COMPOSITOR
+    if (opts->ass_compositor)
+        return get_compositor_bitmaps(sd, track, ts, format, !converted);
+#endif
+
     int changed;
     ASS_Image *imgs = ass_render_frame(renderer, track, ts, &changed);
+#if HAVE_ASS_COMPOSITOR
+    if (ctx->compositor) { // was just disabled
+        destroy_compositor(ctx);
+        changed = 2;
+    }
+#endif
     mp_sub_packer_pack_ass(ctx->packer, &imgs, 1, changed, !converted, format, res);
 
 done:
@@ -1087,9 +1267,19 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         ctx->clear_once = true;
         reset(sd);
         return CONTROL_OK;
-    case SD_CTRL_SET_VIDEO_PARAMS:
-        ctx->video_params = *(struct mp_image_params *)arg;
+    case SD_CTRL_SET_VIDEO_PARAMS: {
+        struct mp_image_params *params = arg;
+#if HAVE_ASS_COMPOSITOR
+        // This is called for each frame, but configuring colors is expensive.
+        const struct mp_image_params *old = &ctx->video_params;
+        if (!pl_color_repr_equal(&old->repr, &params->repr) ||
+            old->color.primaries != params->color.primaries ||
+            old->color.transfer != params->color.transfer)
+            ctx->colors_configured = false;
+#endif
+        ctx->video_params = *params;
         return CONTROL_OK;
+    }
     case SD_CTRL_UPDATE_OPTS: {
         uint64_t flags = *(uint64_t *)arg;
         if (flags & UPDATE_SUB_FILT) {
@@ -1106,6 +1296,9 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             assobjects_init(sd);
         }
         ctx->ass_configured = false; // ass always needs to be reconfigured
+#if HAVE_ASS_COMPOSITOR
+        ctx->colors_configured = false;
+#endif
         return CONTROL_OK;
     }
     default:
@@ -1129,14 +1322,14 @@ const struct sd_functions sd_ass = {
 };
 
 // Disgusting hack for (xy-)vsfilter color compatibility.
-static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
+static bool get_mangle_matrices(struct sd *sd, struct mangle_matrices *m)
 {
     struct mp_subtitle_opts *opts = sd->opts;
     struct sd_ass_priv *ctx = sd->priv;
     enum pl_color_system csp = 0;
     enum pl_color_levels levels = 0;
     if (opts->ass_vsfilter_color_compat == 0) // "no"
-        return;
+        return false;
     bool force_601 = opts->ass_vsfilter_color_compat == 3;
     ASS_Track *track = ctx->ass_track;
     static const int ass_csp[] = {
@@ -1160,7 +1353,7 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
         trackcsp = YCBCR_BT601_TV;
     // NONE is a bit random, but the intention is: don't modify colors.
     if (trackcsp == YCBCR_NONE)
-        return;
+        return false;
     if (trackcsp < MP_ARRAY_SIZE(ass_csp))
         csp = ass_csp[trackcsp];
     if (trackcsp <  MP_ARRAY_SIZE(ass_levels))
@@ -1171,7 +1364,7 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
     }
     // Unknown colorspace (either YCBCR_UNKNOWN, or a valid value unknown to us)
     if (!csp || !levels)
-        return;
+        return false;
 
     struct mp_image_params params = ctx->video_params;
 
@@ -1184,7 +1377,7 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
 
     if ((csp == params.repr.sys && levels == params.repr.levels) ||
             params.repr.sys == PL_COLOR_SYSTEM_RGB) // Even VSFilter doesn't mangle on RGB video
-        return;
+        return false;
 
     bool basic_conv = params.repr.sys == PL_COLOR_SYSTEM_BT_709 &&
                       params.repr.levels == PL_COLOR_LEVELS_LIMITED &&
@@ -1193,7 +1386,7 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
 
     // With "basic", only do as much as needed for basic compatibility.
     if (opts->ass_vsfilter_color_compat == 1 && !basic_conv)
-        return;
+        return false;
 
     if (params.repr.sys != ctx->last_params.repr.sys ||
         params.repr.levels != ctx->last_params.repr.levels)
@@ -1212,16 +1405,29 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
     struct mp_csp_params vs_params = MP_CSP_PARAMS_DEFAULTS;
     vs_params.repr.sys = csp;
     vs_params.repr.levels = levels;
-    struct pl_transform3x3 vs_yuv2rgb;
-    mp_get_csp_matrix(&vs_params, &vs_yuv2rgb);
-    pl_transform3x3_invert(&vs_yuv2rgb);
+    mp_get_csp_matrix(&vs_params, &m->rgb2yuv);
+    pl_transform3x3_invert(&m->rgb2yuv);
 
     // Proper conversion to RGB
     struct mp_csp_params rgb_params = MP_CSP_PARAMS_DEFAULTS;
     rgb_params.repr = params.repr;
     rgb_params.color = params.color;
-    struct pl_transform3x3 vs2rgb;
-    mp_get_csp_matrix(&rgb_params, &vs2rgb);
+    mp_get_csp_matrix(&rgb_params, &m->yuv2rgb);
+    return true;
+}
+
+static void mangle_color(struct mangle_matrices *m, int rgb[3])
+{
+    int yuv[3];
+    mp_map_fixp_color(&m->rgb2yuv, 8, rgb, 8, yuv);
+    mp_map_fixp_color(&m->yuv2rgb, 8, yuv, 8, rgb);
+}
+
+static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
+{
+    struct mangle_matrices m;
+    if (!get_mangle_matrices(sd, &m))
+        return;
 
     for (int n = 0; n < parts->num_parts; n++) {
         struct sub_bitmap *sb = &parts->parts[n];
@@ -1230,9 +1436,8 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
         int g = (color >> 16u) & 0xff;
         int b = (color >>  8u) & 0xff;
         int a = 0xff - (color & 0xff);
-        int rgb[3] = {r, g, b}, yuv[3];
-        mp_map_fixp_color(&vs_yuv2rgb, 8, rgb, 8, yuv);
-        mp_map_fixp_color(&vs2rgb, 8, yuv, 8, rgb);
+        int rgb[3] = {r, g, b};
+        mangle_color(&m, rgb);
         sb->libass.color = MP_ASS_RGBA(rgb[0], rgb[1], rgb[2], a);
     }
 }

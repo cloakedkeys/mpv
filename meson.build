@@ -371,6 +371,9 @@ if features['libdl']
     dependencies += libdl
 endif
 
+features += {'ass-compositor': cc.has_function('ass_compositor_new', dependencies: libass,
+                                               prefix: '#include <ass/ass.h>')}
+
 subrandr = dependency('subrandr', version: '>= 1.1.0', required: get_option('subrandr'))
 features += {'subrandr': subrandr.found()}
 if features['subrandr']
