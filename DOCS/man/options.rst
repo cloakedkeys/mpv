@@ -2710,14 +2710,16 @@ Subtitles
 
     - If the transfer function is ``PQ`` or ``HLG``, typesetting is converted to
       the color space of the video, and displayed like the video including tone
-      mapping. On SDR video, it's clipped to SDR. Dialogue is always SDR.
+      mapping. On SDR video, it's tone mapped to SDR, assuming a peak of 1000
+      cd/m². Dialogue is always SDR.
     - Other scripts on HDR video use the declared SDR color space and white
       level. The latter can be overridden with ``--sub-hdr-peak``.
     - Other scripts on SDR video are only converted for ``Color Match: Generic``.
 
-    With ``--vo=gpu-next``, transparent typesetting is blended after tone mapping.
-    Colors of transparent parts hence differ from blending with the HDR video,
-    unless the display supports the full brightness of the video.
+    With ``--vo=gpu-next``, typesetting for HDR is blended with HDR video before
+    tone mapping. If ``--interpolation`` or ``--blend-subtitles`` are used, or the
+    video is rotated, it's blended afterwards. Colors of transparent parts then
+    differ, unless the display supports the full brightness of the video.
 
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This requires

@@ -22,6 +22,9 @@
 #include <limits.h>
 #include <stdatomic.h>
 
+#include <libplacebo/gamut_mapping.h>
+#include <libplacebo/tone_mapping.h>
+
 #include <libavutil/common.h>
 #include <ass/ass.h>
 
@@ -54,6 +57,10 @@ struct color_map {
     struct pl_color_space src, dst;
     pl_matrix3x3 primaries;
     float gain;
+    bool tone_map;  // from HDR to SDR
+    float peak, white; // in cd/m^2
+    // Calculating this is slow, and it's needed again for each part of a frame
+    struct { uint32_t key; float rgb[3]; } cache[64];
 };
 
 struct compositor_colors {
@@ -786,10 +793,74 @@ static long long find_timestamp(struct sd *sd, double pts)
 #undef END
 
 #if HAVE_ASS_COMPOSITOR
-static void map_color(const struct color_map *map, float rgb[3])
+// Compress luminance while keeping the ratio of all components, and then reduce
+// the saturation of colors outside of the gamut without changing their hue.
+static void tone_map_color(const struct color_map *map, float rgb[3])
+{
+    const float min = PL_COLOR_HDR_BLACK;
+    struct pl_tone_map_params tone = {
+        .function = &pl_tone_map_bt2390,
+        .constants = {PL_TONE_MAP_CONSTANTS},
+        .input_scaling = PL_HDR_NITS,
+        .output_scaling = PL_HDR_NITS,
+        .input_min = min,
+        .input_max = map->peak,
+        .output_min = min,
+        .output_max = map->white,
+    };
+    float max = MPMAX(MPMAX(rgb[0], rgb[1]), rgb[2]) * PL_COLOR_SDR_WHITE;
+    if (max > min) {
+        float res = pl_tone_map_sample(MPMIN(max, map->peak), &tone);
+        for (int n = 0; n < 3; n++)
+            rgb[n] *= res / max;
+    }
+
+    const struct pl_raw_primaries *src = pl_raw_primaries_get(map->src.primaries);
+    const struct pl_raw_primaries *dst = pl_raw_primaries_get(map->dst.primaries);
+    struct pl_gamut_map_params gamut = {
+        .function = &pl_gamut_map_perceptual,
+        .constants = {PL_GAMUT_MAP_CONSTANTS},
+        .input_gamut = *src,
+        .output_gamut = *dst,
+        .min_luma = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, min),
+        .max_luma = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, map->white),
+    };
+    pl_matrix3x3 rgb2lms = pl_ipt_rgb2lms(src), lms2rgb = pl_ipt_lms2rgb(dst);
+    pl_matrix3x3_apply(&rgb2lms, rgb);
+    for (int n = 0; n < 3; n++)
+        rgb[n] = pl_hdr_rescale(PL_HDR_NORM, PL_HDR_PQ, MPMAX(rgb[n], 0));
+    pl_matrix3x3_apply(&pl_ipt_lms2ipt, rgb);
+    pl_gamut_map_sample(rgb, &gamut);
+    pl_matrix3x3_apply(&pl_ipt_ipt2lms, rgb);
+    for (int n = 0; n < 3; n++)
+        rgb[n] = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NORM, MPMAX(rgb[n], 0));
+    pl_matrix3x3_apply(&lms2rgb, rgb);
+    for (int n = 0; n < 3; n++)
+        rgb[n] = MPMAX(rgb[n] * PL_COLOR_SDR_WHITE / map->white, 0);
+}
+
+static void map_color(struct color_map *map, float rgb[3])
 {
     if (!map->enabled)
         return;
+    if (map->tone_map) {
+        uint32_t key = 1u << 24;
+        for (int n = 0; n < 3; n++)
+            key |= (uint32_t)lrintf(rgb[n] * 255) << (8 * n);
+        int pos = (key * 2654435761u) >> 26;
+        if (map->cache[pos].key != key) {
+            float res[3] = {rgb[0], rgb[1], rgb[2]};
+            pl_color_linearize(&map->src, res);
+            for (int n = 0; n < 3; n++)
+                res[n] *= map->gain;
+            tone_map_color(map, res);
+            pl_color_delinearize(&map->dst, res);
+            map->cache[pos].key = key;
+            memcpy(map->cache[pos].rgb, res, sizeof(res));
+        }
+        memcpy(rgb, map->cache[pos].rgb, sizeof(map->cache[pos].rgb));
+        return;
+    }
     pl_color_linearize(&map->src, rgb);
     pl_matrix3x3_apply(&map->primaries, rgb);
     for (int n = 0; n < 3; n++)
@@ -839,6 +910,17 @@ static void set_color_map(struct color_map *map, struct pl_color_space src,
                                                  PL_INTENT_RELATIVE_COLORIMETRIC),
         .gain = gain,
     };
+}
+
+// SDR white is mapped to the largest value. Without knowing how the script was
+// mastered, assume the most common peak luminance.
+static void set_tone_map(struct color_map *map, struct pl_color_space src,
+                         struct pl_color_space dst, float white)
+{
+    set_color_map(map, src, dst, 1);
+    map->tone_map = true;
+    map->white = white;
+    map->peak = MPMAX(1000, white);
 }
 
 // What the headers of the script declare, 0 for anything unspecified.
@@ -905,19 +987,23 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
             return;
         }
         // Convert typesetting to the color space of the video, so that it's
-        // processed like the video. Highlights are clipped if that is SDR.
+        // processed like the video.
         if (!script.primaries)
             script.primaries = PL_COLOR_PRIM_BT_2020;
         // There is no old VSFilter to be compatible with without the header
         if (video_hdr && track->YCbCrMatrix != YCBCR_DEFAULT)
             c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
         if (regions && video_known) {
-            set_color_map(script_map, script, video, video_hdr ? 1 : 1 / white);
+            if (video_hdr) {
+                set_color_map(script_map, script, video, 1);
+            } else {
+                set_tone_map(script_map, script, video, white * PL_COLOR_SDR_WHITE);
+            }
             set_color_map(font_map, pl_color_space_srgb, video, video_hdr ? white : 1);
             if (video_hdr)
                 region->mode = SUB_COLOR_VIDEO;
         } else {
-            set_color_map(script_map, script, pl_color_space_srgb, 1 / white);
+            set_tone_map(script_map, script, pl_color_space_srgb, white * PL_COLOR_SDR_WHITE);
         }
         return;
     }

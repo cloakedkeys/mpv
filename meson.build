@@ -218,6 +218,7 @@ sources = files(
     'sub/packer.c',
     'sub/sd_ass.c',
     'sub/sd_lavc.c',
+    'sub/split_regions.c',
 
     ## Video
     'video/csputils.c',
