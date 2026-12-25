@@ -1512,7 +1512,7 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         ctx->check_animated = *(bool *)arg;
         return CONTROL_OK;
 #if HAVE_ASS_COMPOSITOR
-    case SD_CTRL_HAS_HDR_TYPESETTING:
+    case SD_CTRL_HAS_VIDEO_TYPESETTING:
         if (sd->opts->ass_compositor && !ctx->is_converted && is_hdr_script(ctx->ass_track))
             *(bool *)arg = true;
         return CONTROL_OK;
