@@ -746,6 +746,16 @@ static void configure_ass(struct sd *sd, struct mp_osd_res *dim,
     }
 }
 
+// Whether an event isn't displayed because of --sub-ass-hide-groups.
+static bool is_event_hidden(ASS_Track *track, int index)
+{
+#if HAVE_ASS_EVENT_HIDDEN
+    return ass_track_is_event_hidden(track, index);
+#else
+    return false;
+#endif
+}
+
 static bool has_overrides(char *s)
 {
     if (!s)
@@ -778,7 +788,9 @@ static long long find_timestamp(struct sd *sd, double pts)
     int n_ev = 0;
     for (int n = 0; n < track->n_events; n++) {
         ASS_Event *event = &track->events[n];
-        if (ts >= event->Start - threshold && ts <= END(event) + threshold) {
+        if (ts >= event->Start - threshold && ts <= END(event) + threshold &&
+            !is_event_hidden(track, n))
+        {
             if (n_ev >= MP_ARRAY_SIZE(ev))
                 return ts; // multiple overlaps - give up (probably complex subs)
             ev[n_ev++] = event;
@@ -1368,7 +1380,7 @@ static bstr get_text_buf(struct sd *sd, double pts, enum sd_text_type type)
     for (int i = 0; i < track->n_events; ++i) {
         ASS_Event *event = track->events + i;
         if (ipts >= event->Start && ipts < event->Start + event->Duration) {
-            if (event->Text) {
+            if (event->Text && !is_event_hidden(track, i)) {
                 int start = b->len;
                 if (type == SD_TEXT_TYPE_PLAIN) {
                     ass_to_plaintext(b, event->Text);
@@ -1429,7 +1441,9 @@ static struct sd_times get_times(struct sd *sd, double pts)
 
     for (int i = 0; i < track->n_events; ++i) {
         ASS_Event *event = track->events + i;
-        if (ipts >= event->Start && ipts < event->Start + event->Duration) {
+        if (ipts >= event->Start && ipts < event->Start + event->Duration &&
+            !is_event_hidden(track, i))
+        {
             double start = event->Start / 1000.0;
             double end = event->Duration == UNKNOWN_DURATION ?
                 MP_NOPTS_VALUE : (event->Start + event->Duration) / 1000.0;
@@ -1519,7 +1533,7 @@ static struct sub_lines *get_lines(struct sd *sd)
 
     for (int i = 0; i < track->n_events; i++) {
         ASS_Event *event = &track->events[i];
-        if (!event->Text)
+        if (!event->Text || is_event_hidden(track, i))
             continue;
 
         char *plain = NULL;

@@ -2744,8 +2744,8 @@ Subtitles
     ``Songs``. Other lines are placed as if the hidden ones didn't exist. Text
     subtitles in other formats usually only consist of ``Dialogue``.
 
-    This has no effect with ``--sub-ass=no`` and ``--sub-ass-override=strip``.
-    ``sub-seek`` and properties like ``sub-text`` still include hidden lines.
+    Hidden lines are also skipped by ``sub-seek`` and ``sub-step``, and they aren't
+    part of properties like ``sub-text``, ``sub-start`` and ``sub-lines``.
 
     This is a string list option. See `List Options`_ for details.
 
