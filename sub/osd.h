@@ -82,7 +82,8 @@ struct sub_bitmap {
 struct sub_region_color {
     enum {
         SUB_COLOR_TEXT = 0, // same as SUBBITMAP_LIBASS
-        SUB_COLOR_VIDEO,    // same as the video, including HDR metadata
+        SUB_COLOR_VIDEO,    // same as the video, including HDR metadata. Only
+                            // used for SDR with OSD_DRAW_BLEND_SIGNS
         SUB_COLOR_SPACE,    // see space
     } mode;
     // For SDR, hdr.max_luma is the preferred white level on HDR video, or 0.
@@ -236,7 +237,7 @@ void osd_set_sub(struct osd_state *osd, int index, struct dec_sub *dec_sub);
 bool osd_get_render_subs_in_filter(struct osd_state *osd);
 
 // Whether any subtitles can contain parts of SUBBITMAP_REGIONS using
-// SUB_COLOR_VIDEO on HDR video.
+// SUB_COLOR_VIDEO for the current video, with OSD_DRAW_BLEND_SIGNS if it's SDR.
 bool osd_has_video_typesetting(struct osd_state *osd);
 void osd_set_render_subs_in_filter(struct osd_state *osd, bool s);
 void osd_set_force_video_pts(struct osd_state *osd, double video_pts);
@@ -256,6 +257,9 @@ enum mp_osd_draw_flags {
     OSD_DRAW_SUB_FILTER = (1 << 0),
     OSD_DRAW_SUB_ONLY   = (1 << 1),
     OSD_DRAW_OSD_ONLY   = (1 << 2),
+    // The VO blends typesetting with the video before converting colors. Use
+    // SUB_COLOR_VIDEO and deep_regions for it on SDR video too.
+    OSD_DRAW_BLEND_SIGNS = (1 << 3),
 };
 
 void osd_draw(struct osd_state *osd, struct mp_osd_res res,

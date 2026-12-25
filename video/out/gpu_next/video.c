@@ -75,8 +75,8 @@ struct overlay_state {
     int num_overlays;
 };
 
-// Typesetting made for HDR, which is blended with the video before tone mapping.
-// Shared by all frames of the video for which it's the same.
+// Typesetting which is blended with the video before its colors are converted to
+// those of the display. Shared by all frames of the video for which it's the same.
 struct sign_layer {
     int refs;
     uint64_t id;        // never reused
@@ -99,6 +99,7 @@ struct sign_layer {
 
 struct sign_blending {
     bool failed;
+    bool active;        // for the last frame displayed
     uint64_t last_id, last_layer_id;
     struct sign_layer **layers;
     int num_layers;
@@ -117,7 +118,7 @@ struct sign_blending {
     const struct sign_layer *cur; // or NULL
 };
 
-// How subtitles can be blended with the video before tone mapping
+// How typesetting can be blended with the video before converting colors
 struct sign_target {
     struct mp_rect video;       // where the video is, using the coordinates of subtitles
     float scale_x, scale_y;     // from these to pixels of the output
@@ -1003,16 +1004,17 @@ static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
     return ok;
 }
 
-// Split the parts of item, and blend those needed before tone mapping.
-// Returns false if everything has to be drawn after tone mapping instead.
+// Split the parts of item, and blend those needed before converting colors.
+// Returns false if everything has to be drawn afterwards instead.
 static bool update_signs(struct mppl_video *p, struct sub_bitmaps *item,
                          const struct mp_image *src, struct sign_target *target)
 {
     struct sign_blending *hs = &p->signs;
     // HDR metadata can change with each frame, but doesn't matter here
+    struct pl_color_space video = video_overlay_color(p, src);
     struct pl_color_space color = {
-        .primaries = src->params.color.primaries,
-        .transfer = src->params.color.transfer,
+        .primaries = video.primaries,
+        .transfer = video.transfer,
     };
     struct sign_layer *layer = NULL, *unused = NULL;
     for (int n = 0; n < hs->num_layers && !layer; n++) {
@@ -1088,7 +1090,7 @@ static void add_signs_hook(struct mppl_video *p, struct pl_render_params *params
     params->num_hooks = num;
 }
 
-// signs is set if subtitles can be blended with the video before tone mapping. This
+// signs is set if typesetting has to be blended before converting colors. This
 // is done by the hook if signs->layer is set afterwards, see add_signs_hook().
 static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
                             int flags, enum pl_overlay_coords coords,
@@ -1100,6 +1102,9 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
         frame->num_overlays = 0;
         return;
     }
+
+    if (signs)
+        flags |= OSD_DRAW_BLEND_SIGNS;
 
     double pts = src ? src->pts : 0;
     int div[2];
@@ -1958,12 +1963,31 @@ static int get_blend_subs(struct mppl_video *p, const struct mp_image *src)
     return src && !src->params.vflip ? opts->blend_subs : BLEND_SUBS_NO;
 }
 
+// Whether typesetting has to be blended with the video before converting its
+// colors. Afterwards, only opaque parts would match the video, and none of them
+// with a LUT. image is the color space of the video as passed to libplacebo.
 static bool can_blend_signs(struct mppl_video *p, const struct mp_image *src,
-                            const struct mp_rect *dst)
+                            const struct mp_rect *dst, struct pl_color_space image,
+                            const struct pl_frame *target,
+                            const struct pl_render_params *params)
 {
-    return src && pl_color_transfer_is_hdr(src->params.color.transfer) &&
-           !p->signs.failed && dst->x0 < dst->x1 && dst->y0 < dst->y1 &&
-           p->deep_region_fmt && (p->deep_region_fmt->caps & PL_FMT_CAP_BLENDABLE);
+    if (!src || p->signs.failed || dst->x0 >= dst->x1 || dst->y0 >= dst->y1 ||
+        !p->deep_region_fmt || !(p->deep_region_fmt->caps & PL_FMT_CAP_BLENDABLE))
+        return false;
+
+    // Not done if nothing is converted, which is the most common case with SDR.
+    // Different luminance alone doesn't matter there. target->icc is the profile
+    // being used, no matter where it's from.
+    if (!pl_color_transfer_is_hdr(src->params.color.transfer) &&
+        !target->icc && !target->lut && !params->lut)
+    {
+        struct pl_color_space out = target->color;
+        pl_color_space_infer_map(&image, &out);
+        if (image.primaries == out.primaries && image.transfer == out.transfer)
+            return false;
+    }
+
+    return osd_has_video_typesetting(p->osd);
 }
 
 // Update subtitles which are blended with a frame because of blend_subs.
@@ -2438,8 +2462,18 @@ bool mppl_video_render_frame(struct mppl_video *p, struct vo_frame *frame,
     }
     stats_time_start(p->stats, "osd-update");
     int blend_subs = get_blend_subs(p, frame->current);
-    bool blend_signs = can_blend_signs(p, frame->current, &p->dst) &&
-                       osd_has_video_typesetting(p->osd);
+    struct pl_color_space image_csp = {0};
+    if (frame->current) {
+        image_csp = get_image_csp(p, frame->current);
+        if (image_csp.transfer == PL_COLOR_TRC_SRGB)
+            image_csp.transfer = p->srgb_input_trc;
+    }
+    bool blend_signs = can_blend_signs(p, frame->current, &p->dst, image_csp,
+                                       &target, &params);
+    if (p->signs.active != blend_signs) {
+        p->signs.active = blend_signs;
+        p->osd_sync++; // subtitles prepared so far expect it to be unchanged
+    }
     // If frames are mixed, typesetting is a part of each of them. As subtitles
     // are then rendered in advance for frames, use the same for dialogue.
     bool subs_per_frame = blend_signs && params.frame_mixer && !blend_subs;
@@ -2826,7 +2860,7 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
     struct frame_priv *fp = mpi->priv;
     struct sign_layer *window_layer = fp->sign_layer;
     fp->sign_layer = NULL;
-    bool blend_signs = can_blend_signs(p, mpi, &dst) && osd_has_video_typesetting(p->osd);
+    bool blend_signs = can_blend_signs(p, mpi, &dst, image.color, &target, &params);
     int blend_subs = get_blend_subs(p, mpi);
     if (blend_subs) {
         update_blend_subs(p, &image, &target, blend_subs, osd_flags, 0, blend_signs);

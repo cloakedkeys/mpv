@@ -2715,9 +2715,15 @@ Subtitles
     - Other scripts on HDR video use the declared SDR color space and white
       level. The latter can be overridden with ``--sub-hdr-peak``.
     - Other scripts on SDR video are only converted for ``Color Match: Generic``.
+      Otherwise, they use the color space of the video. If a script was made for
+      BT.709, but the video uses e.g. BT.2020, this can be corrected with
+      ``--sub-ass-style-overrides="Color Match=Generic"``.
 
-    With ``--vo=gpu-next``, typesetting for HDR is blended with HDR video before
-    tone mapping. With ``--interpolation``, it's interpolated like the video.
+    With ``--vo=gpu-next``, typesetting made for the video is blended with it
+    before converting colors, so it's affected by ``--icc-profile``, ``--lut``,
+    ``--target-lut``, gamut and tone mapping just like the video. With
+    ``--interpolation``, it's then interpolated like the video. If the colors of
+    SDR video don't have to be converted, this isn't needed.
 
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This requires
