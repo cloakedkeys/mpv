@@ -103,6 +103,117 @@ static double test_random(void)
     return error;
 }
 
+// What a graphics card does if a texture is drawn scaled, with a bilinear filter.
+// This is deliberately not written like in split_regions.c.
+static bool sample(double out[4], const struct sub_bitmaps *s, const struct sub_bitmap *b,
+                   int x, int y)
+{
+    const struct sub_region_res *r = &s->region_res;
+    double u = (x + 0.5 - r->x) / r->scale_x - b->x, v = (y + 0.5 - r->y) / r->scale_y - b->y;
+    if (u < 0 || v < 0 || u >= b->w || v >= b->h)
+        return false;
+    for (int k = 0; k < 4; k++)
+        out[k] = 0;
+    for (int j = (int)v - 1; j <= (int)v + 1; j++) {
+        for (int i = (int)u - 1; i <= (int)u + 1; i++) {
+            double weight = MPMAX(1 - fabs(u - (i + 0.5)), 0) * MPMAX(1 - fabs(v - (j + 0.5)), 0);
+            const uint16_t *px = lookup(b, b->x + MPCLAMP(i, 0, b->w - 1),
+                                        b->y + MPCLAMP(j, 0, b->h - 1));
+            for (int k = 0; k < 4; k++)
+                out[k] += weight * px[k] / 65535.0;
+        }
+    }
+    return true;
+}
+
+static void draw_part(double dst[3], const struct sub_bitmaps *s, const struct sub_bitmap *b,
+                      int x, int y)
+{
+    double px[4];
+    if (b->region_scaled) {
+        if (sample(px, s, b, x, y)) {
+            for (int k = 0; k < 3; k++)
+                dst[k] = dst[k] * (1 - px[3]) + px[k];
+        }
+    } else {
+        draw(dst, lookup(b, x, y), false);
+    }
+}
+
+// Signs in the resolution of the video, dialogue in that of the screen. The result
+// has to be the same as when drawing in order, using a bilinear filter for signs.
+static double test_scaled(int *covered)
+{
+    static const int alphas[] = {0, 65535, 65535, 32768, 50000, 700, 65000};
+    // Letterbox, no bars, and larger than the screen
+    static const struct { struct mp_rect video; int w, h; } modes[] = {
+        {{0, 6, W, H - 4}, 21, 13}, {{5, 0, W - 7, H}, 97, 71}, {{0, 0, W, H}, 31, 40},
+        {{-9, -3, W + 5, H + 8}, 25, 90}, {{4, 4, W - 4, H - 4}, 40, 32},
+    };
+    int mode = rnd(MP_ARRAY_SIZE(modes)), vw = modes[mode].w, vh = modes[mode].h;
+    struct mp_rect full = modes[mode].video, video = full;
+    mp_rect_intersection(&video, &(struct mp_rect){0, 0, W, H});
+    void *ctx = talloc_new(NULL);
+    struct sub_bitmaps in = {
+        .deep_regions = true,
+        .num_parts = 2 + rnd(MAX_PARTS - 1),
+        .region_colors[1].mode = SUB_COLOR_VIDEO,
+        .region_res = {full.x0, full.y0, mp_rect_w(full) / (float)vw, mp_rect_h(full) / (float)vh},
+    };
+    in.parts = talloc_zero_array(ctx, struct sub_bitmap, in.num_parts);
+    for (int n = 0; n < in.num_parts; n++) {
+        struct sub_bitmap *b = &in.parts[n];
+        bool sign = rnd(2);
+        int w = sign ? vw : W, h = sign ? vh : H;
+        b->w = b->dw = 1 + rnd(w);
+        b->h = b->dh = 1 + rnd(h);
+        // Signs can also be in black bars
+        b->x = sign ? rnd(w + 8) - 4 - b->w / 2 : rnd(w - b->w + 1);
+        b->y = sign ? rnd(h + 8) - 4 - b->h / 2 : rnd(h - b->h + 1);
+        b->id = n + 1;
+        b->region_color = b->region_scaled = sign;
+        b->stride = 8 * (b->w + rnd(3));
+        uint16_t *pixels = talloc_zero_size(ctx, b->stride * b->h);
+        b->bitmap = pixels;
+        for (int i = 0; i < b->stride * b->h / 8; i++) {
+            int alpha = alphas[rnd(MP_ARRAY_SIZE(alphas))];
+            for (int k = 0; k < 3; k++)
+                pixels[4 * i + k] = alpha * (rnd(1001) / 1000.0);
+            pixels[4 * i + 3] = alpha;
+        }
+    }
+
+    uint64_t last_id = 0;
+    struct split_regions *s = split_regions(ctx, &in, video, &last_id);
+    double error = 0;
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            // Signs are cut at the edges of the video, so right next to them in black
+            // bars, colors aren't interpolated with those within the video.
+            float mx = in.region_res.scale_x / 2, my = in.region_res.scale_y / 2;
+            if (!mp_rect_contains(&video, x, y) && x + 0.5 > video.x0 - mx &&
+                x + 0.5 < video.x1 + mx && y + 0.5 > video.y0 - my && y + 0.5 < video.y1 + my)
+                continue;
+
+            double expected[3] = {0.7, 0.2, 0.4}, res[3] = {0.7, 0.2, 0.4};
+            for (int n = 0; n < in.num_parts; n++)
+                draw_part(expected, &in, &in.parts[n], x, y);
+            for (int n = 0; n < s->num_before && mp_rect_contains(&video, x, y); n++) {
+                assert_true(s->before[n].region_scaled);
+                draw_part(res, &in, &s->before[n], x, y);
+            }
+            for (int n = 0; n < s->num_after; n++)
+                draw_part(res, &in, &s->after[n], x, y);
+            for (int k = 0; k < 3; k++)
+                error = MPMAX(error, fabs(res[k] - expected[k]));
+        }
+    }
+    for (int n = 0; n < s->num_after; n++)
+        *covered += s->after[n].region_color && !s->after[n].region_scaled;
+    talloc_free(ctx);
+    return error;
+}
+
 // A sign covering dialogue, for all combinations of alpha. All colors of
 // typesetting have to be changed by tone mapping, but not those of dialogue.
 static double test_tone_mapping(void)
@@ -157,6 +268,12 @@ int main(void)
         error = MPMAX(error, test_random());
     printf("largest error: %g\n", error);
     assert_true(error < 1e-3);
+    error = 0;
+    int covered = 0;
+    for (int n = 0; n < 1000; n++)
+        error = MPMAX(error, test_scaled(&covered));
+    printf("signs with another resolution: %g, %d parts drawn again\n", error, covered);
+    assert_true(error < 1e-3 && covered > 500);
     error = test_tone_mapping();
     printf("with tone mapping: %g\n", error);
     assert_true(error < 1e-3);

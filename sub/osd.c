@@ -349,8 +349,7 @@ static struct sub_bitmaps *render_object(struct osd_state *osd,
     check_obj_resize(osd, osdres, obj);
 
     if (obj->is_sub && obj->sub) {
-        bool blend_signs = draw_flags & OSD_DRAW_BLEND_SIGNS;
-        sub_control(obj->sub, SD_CTRL_SET_BLEND_SIGNS, &blend_signs);
+        sub_control(obj->sub, SD_CTRL_SET_DRAW_FLAGS, &draw_flags);
     }
 
     if (obj->type == OSDTYPE_SUB) {

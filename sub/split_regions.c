@@ -79,7 +79,7 @@ static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
     struct mp_rect bounds = {0};
     for (int n = 0; n < num; n++) {
         struct mp_rect cur = part_rect(&s->after[n]);
-        if (!mp_rect_intersection(&cur, &rc))
+        if (s->after[n].region_scaled || !mp_rect_intersection(&cur, &rc))
             continue;
         if (num_idx) {
             mp_rect_union(&bounds, &cur);
@@ -157,6 +157,76 @@ static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
     }
 }
 
+// Scale the part of b within rc, which is in pixels of the screen. Has to be the
+// same as what the VO does with a texture: bilinear, with the centers of pixels
+// being at 0.5, repeating those at the edges, and nothing outside.
+static struct sub_bitmap scale_part(void *ta_parent, const struct sub_bitmaps *in,
+                                    const struct sub_bitmap *b, struct mp_rect rc)
+{
+    pl_rect2df dst = sub_region_rect(in, b);
+    struct sub_bitmap res = *b;
+    res.region_scaled = false;
+    res.x = rc.x0;
+    res.y = rc.y0;
+    res.w = res.dw = mp_rect_w(rc);
+    res.h = res.dh = mp_rect_h(rc);
+    res.stride = 8 * res.w;
+    res.bitmap = talloc_zero_size(ta_parent, (size_t)res.stride * res.h);
+    for (int y = rc.y0; y < rc.y1; y++) {
+        if (y + 0.5f < dst.y0 || y + 0.5f >= dst.y1)
+            continue;
+        float v = (y + 0.5f - dst.y0) / in->region_res.scale_y - 0.5f;
+        int y0 = floorf(v);
+        float fy = v - y0;
+        int ya = b->y + MPCLAMP(y0, 0, b->h - 1), yb = b->y + MPCLAMP(y0 + 1, 0, b->h - 1);
+        for (int x = rc.x0; x < rc.x1; x++) {
+            if (x + 0.5f < dst.x0 || x + 0.5f >= dst.x1)
+                continue;
+            float u = (x + 0.5f - dst.x0) / in->region_res.scale_x - 0.5f;
+            int x0 = floorf(u);
+            float fx = u - x0;
+            int xa = b->x + MPCLAMP(x0, 0, b->w - 1), xb = b->x + MPCLAMP(x0 + 1, 0, b->w - 1);
+            const uint16_t *p[4] = {
+                get_pixel(b, xa, ya), get_pixel(b, xb, ya),
+                get_pixel(b, xa, yb), get_pixel(b, xb, yb),
+            };
+            uint16_t *out = get_pixel(&res, x, y);
+            for (int n = 0; n < 4; n++) {
+                float top = p[0][n] + (p[1][n] - p[0][n]) * fx;
+                float bottom = p[2][n] + (p[3][n] - p[2][n]) * fx;
+                out[n] = top + (bottom - top) * fy + 0.5f;
+            }
+        }
+    }
+    return res;
+}
+
+// Get the area of everything drawn afterwards within rc. Can be empty.
+static struct mp_rect covered_area(const struct split_regions *s, struct mp_rect rc)
+{
+    struct mp_rect bounds = {0};
+    for (int n = 0; n < s->num_after; n++) {
+        // Can only be a sign outside of the video
+        if (s->after[n].region_scaled)
+            continue;
+        struct mp_rect cur = part_rect(&s->after[n]);
+        if (!mp_rect_intersection(&cur, &rc))
+            continue;
+        if (mp_rect_w(bounds)) {
+            mp_rect_union(&bounds, &cur);
+        } else {
+            bounds = cur;
+        }
+    }
+    return bounds;
+}
+
+struct mp_rect sub_region_bounds(const struct sub_bitmaps *s, const struct sub_bitmap *b)
+{
+    pl_rect2df rc = sub_region_rect(s, b);
+    return (struct mp_rect){floorf(rc.x0), floorf(rc.y0), ceilf(rc.x1), ceilf(rc.y1)};
+}
+
 struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *in,
                                     struct mp_rect video, uint64_t *last_id)
 {
@@ -170,13 +240,35 @@ struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *i
             continue;
         }
 
-        struct mp_rect all = part_rect(b), rc = all;
+        struct mp_rect all = part_rect(b);
+        struct mp_rect rc = b->region_scaled ? sub_region_bounds(in, b) : all;
         if (!mp_rect_intersection(&rc, &video)) {
             MP_TARRAY_APPEND(s, s->after, s->num_after, *b);
             continue;
         }
         MP_TARRAY_APPEND(s, s->before, s->num_before, *b);
-        cover_parts(s, b, rc, owned, last_id);
+        if (b->region_scaled) {
+            struct mp_rect area = covered_area(s, rc);
+            if (mp_rect_w(area)) {
+                struct sub_bitmap scaled = scale_part(NULL, in, b, area);
+                cover_parts(s, &scaled, area, owned, last_id);
+                talloc_free(scaled.bitmap);
+            }
+            // The edges of the video are between two pixels of the part, except if
+            // they are at the edges of the screen, where nothing is visible outside.
+            const struct sub_region_res *r = &in->region_res;
+            const float eps = 1e-2;
+            rc = (struct mp_rect){
+                floorf((video.x0 - r->x) / r->scale_x + eps),
+                floorf((video.y0 - r->y) / r->scale_y + eps),
+                ceilf((video.x1 - r->x) / r->scale_x - eps),
+                ceilf((video.y1 - r->y) / r->scale_y - eps),
+            };
+            if (!mp_rect_intersection(&rc, &all))
+                continue;
+        } else {
+            cover_parts(s, b, rc, owned, last_id);
+        }
         add_outside(s, b, (struct mp_rect){all.x0, all.y0, all.x1, rc.y0}, last_id);
         add_outside(s, b, (struct mp_rect){all.x0, rc.y1, all.x1, all.y1}, last_id);
         add_outside(s, b, (struct mp_rect){all.x0, rc.y0, rc.x0, rc.y1}, last_id);

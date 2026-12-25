@@ -97,6 +97,7 @@ struct sd_ass_priv {
     uint64_t compositor_id;
     bool colors_configured;
     bool blend_signs;       // see OSD_DRAW_BLEND_SIGNS
+    bool scale_signs;       // see OSD_DRAW_SCALE_SIGNS
     struct compositor_colors colors;
     struct sub_bitmap *regions;
 #endif
@@ -1137,6 +1138,39 @@ static void unref_frame(void *frame)
     ass_frame_unref(frame);
 }
 
+// Let libass render typesetting in the resolution of the video, if enabled and
+// if this isn't the one used anyway.
+static bool set_signs_res(struct sd *sd, bool enable, struct sub_region_res *res)
+{
+#if HAVE_ASS_ROLE_SIZE
+    struct sd_ass_priv *ctx = sd->priv;
+    const struct mp_image_params *params = &ctx->video_params;
+    const struct mp_osd_res *dim = &ctx->osd;
+    int w = params->w, h = params->h;
+    if (mp_image_crop_valid(params)) {
+        w = mp_rect_w(params->crop);
+        h = mp_rect_h(params->crop);
+    }
+    if (params->rotate % 180 == 90)
+        MPSWAP(int, w, h);
+    int dst_w = dim->w - dim->ml - dim->mr, dst_h = dim->h - dim->mt - dim->mb;
+    if (enable && sd->opts->ass_signs_res && ctx->scale_signs && w > 0 && h > 0 &&
+        dst_w > 0 && dst_h > 0 && (w != dst_w || h != dst_h) &&
+        !ass_compositor_set_role_size(ctx->compositor, ASS_ROLE_TYPESETTING, w, h))
+    {
+        *res = (struct sub_region_res){
+            .x = dim->ml,
+            .y = dim->mt,
+            .scale_x = dst_w / (float)w,
+            .scale_y = dst_h / (float)h,
+        };
+        return true;
+    }
+    ass_compositor_set_role_size(ctx->compositor, ASS_ROLE_TYPESETTING, 0, 0);
+#endif
+    return false;
+}
+
 static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *track,
                                                   long long ts, int format,
                                                   bool video_color_space)
@@ -1170,6 +1204,10 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
     if (!ctx->colors_configured)
         configure_colors(sd, track, video_color_space);
 
+    struct sub_region_res region_res = {0};
+    bool scaled = set_signs_res(sd, video_color_space && format == SUBBITMAP_REGIONS,
+                                &region_res);
+
     int changed;
     const ASS_Frame *frame = ass_compositor_render(ctx->compositor, track, ts, &changed);
     if (!frame) {
@@ -1186,6 +1224,7 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         .video_color_space = video_color_space && format == SUBBITMAP_REGIONS,
         .deep_regions = deep,
         .region_colors = { ctx->colors.regions[0], ctx->colors.regions[1] },
+        .region_res = region_res,
     };
     for (const ASS_Region *r = frame->regions; r; r = r->next) {
         MP_TARRAY_APPEND(ctx, ctx->regions, imgs.num_parts, (struct sub_bitmap) {
@@ -1196,6 +1235,7 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
             .dw = r->w, .dh = r->h,
             .id = r->id,
             .region_color = r->role,
+            .region_scaled = scaled && r->role == ASS_ROLE_TYPESETTING,
         });
     }
     imgs.parts = ctx->regions;
@@ -1586,9 +1626,10 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             has_video_typesetting(ctx, ctx->ass_track))
             *(bool *)arg = true;
         return CONTROL_OK;
-    case SD_CTRL_SET_BLEND_SIGNS:
+    case SD_CTRL_SET_DRAW_FLAGS:
         // This also changes deep_regions, so colors are configured again
-        ctx->blend_signs = *(bool *)arg;
+        ctx->blend_signs = *(int *)arg & OSD_DRAW_BLEND_SIGNS;
+        ctx->scale_signs = *(int *)arg & OSD_DRAW_SCALE_SIGNS;
         return CONTROL_OK;
 #endif
 #if HAVE_ASS_GROUPS

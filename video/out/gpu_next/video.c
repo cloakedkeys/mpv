@@ -87,6 +87,7 @@ struct sign_layer {
     struct mp_rect video;
     float scale_x, scale_y;
     uint64_t id_space;
+    struct sub_region_res res;
     struct sub_bitmap *parts;
     int num_parts;
     struct pl_color_space color;
@@ -910,9 +911,12 @@ static bool sign_layer_matches(const struct sign_layer *layer, const struct sub_
                                const struct sign_target *target,
                                const struct pl_color_space *color)
 {
+    const struct sub_region_res *res = &item->region_res;
     if (!layer->packed || layer->num_parts != item->num_parts ||
         layer->id_space != item->id_space || !mp_rect_equals(&layer->video, &target->video) ||
         layer->scale_x != target->scale_x || layer->scale_y != target->scale_y ||
+        layer->res.x != res->x || layer->res.y != res->y ||
+        layer->res.scale_x != res->scale_x || layer->res.scale_y != res->scale_y ||
         !pl_color_space_equal(&layer->color, color))
         return false;
     for (int n = 0; n < layer->num_parts; n++) {
@@ -929,6 +933,7 @@ static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
     struct sign_blending *hs = &p->signs;
     struct sub_bitmaps before = *item;
     before.packed = layer->packed;
+    before.region_res = layer->res;
     before.parts = layer->split->before;
     before.num_parts = layer->split->num_before;
     if (!before.num_parts)
@@ -936,8 +941,7 @@ static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
 
     struct mp_rect bounds = {0};
     for (int n = 0; n < before.num_parts; n++) {
-        const struct sub_bitmap *b = &before.parts[n];
-        struct mp_rect rc = {b->x, b->y, b->x + b->w, b->y + b->h};
+        struct mp_rect rc = sub_region_bounds(&before, &before.parts[n]);
         if (n) {
             mp_rect_union(&bounds, &rc);
         } else {
@@ -971,13 +975,14 @@ static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
     MP_TARRAY_GROW(p, entry->parts, before.num_parts);
     for (int n = 0; n < before.num_parts; n++) {
         const struct sub_bitmap *b = &before.parts[n];
+        pl_rect2df dst = sub_region_rect(&before, b);
         entry->parts[entry->num_parts++] = (struct pl_overlay_part) {
             .src = { 0, 0, b->w, b->h },
             .dst = {
-                b->x * layer->scale_x - layer->rc.x0,
-                b->y * layer->scale_y - layer->rc.y0,
-                (b->x + b->w) * layer->scale_x - layer->rc.x0,
-                (b->y + b->h) * layer->scale_y - layer->rc.y0,
+                dst.x0 * layer->scale_x - layer->rc.x0,
+                dst.y0 * layer->scale_y - layer->rc.y0,
+                dst.x1 * layer->scale_x - layer->rc.x0,
+                dst.y1 * layer->scale_y - layer->rc.y0,
             },
         };
         add_run_overlay(p, &hs->state, entry, entry->regions[n]->tex, &before,
@@ -1040,6 +1045,7 @@ static bool update_signs(struct mppl_video *p, struct sub_bitmaps *item,
         layer->scale_x = target->scale_x;
         layer->scale_y = target->scale_y;
         layer->id_space = item->id_space;
+        layer->res = item->region_res;
         layer->color = color;
         layer->parts = talloc_memdup(NULL, item->parts, item->num_parts * sizeof(item->parts[0]));
         layer->num_parts = item->num_parts;
@@ -1111,6 +1117,9 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
     mp_get_3d_side_by_side(stereo_mode, div);
     res.w /= div[0];
     res.h /= div[1];
+    // Each eye would need its own position, which can be between two pixels
+    if (div[0] * div[1] == 1)
+        flags |= OSD_DRAW_SCALE_SIGNS;
     struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, p->sub_formats);
 
     state->num_overlays = 0;
@@ -1176,6 +1185,8 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
                 .src = { b->src_x, b->src_y, b->src_x + b->w, b->src_y + b->h },
                 .dst = { b->x, b->y, b->x + b->dw, b->y + b->dh },
             };
+            if (regions)
+                part.dst = sub_region_rect(item, b);
             if (item->format == SUBBITMAP_LIBASS) {
                 uint32_t c = b->libass.color;
                 part.color[0] = (c >> 24) / 255.0f;
@@ -1935,7 +1946,7 @@ static void apply_target_options(struct mppl_video *p, struct pl_frame *target,
 static void apply_crop(struct pl_frame *frame, struct mp_rect crop,
                        int width, int height)
 {
-    frame->crop = (struct pl_rect2df) {
+    frame->crop = (pl_rect2df) {
         .x0 = crop.x0,
         .y0 = crop.y0,
         .x1 = crop.x1,

@@ -343,6 +343,7 @@ const struct m_sub_options mp_subtitle_sub_opts = {
         {"sub-ass-compositor", OPT_BOOL(ass_compositor)},
         {"sub-ass-color-glyphs", OPT_BOOL(ass_color_glyphs)},
         {"sub-ass-hide-groups", OPT_STRINGLIST(ass_hide_groups)},
+        {"sub-ass-signs-res", OPT_CHOICE(ass_signs_res, {"display", 0}, {"video", 1})},
         {"sub-ass-justify", OPT_BOOL(ass_justify)},
         {"sub-scale-by-window", OPT_BOOL(sub_scale_by_window)},
         {"sub-scale-with-window", OPT_BOOL(sub_scale_with_window)},
