@@ -376,6 +376,8 @@ features += {'ass-compositor': cc.has_function('ass_compositor_new', dependencie
                                                prefix: '#include <ass/ass.h>')}
 features += {'ass-groups': cc.has_function('ass_track_set_group_hidden', dependencies: libass,
                                            prefix: '#include <ass/ass.h>')}
+features += {'ass-event-hidden': cc.has_function('ass_track_is_event_hidden', dependencies: libass,
+                                                 prefix: '#include <ass/ass.h>')}
 features += {'ass-peak-luminance': cc.has_member('ASS_Track', 'PeakLuminance', dependencies: libass,
                                                  prefix: '#include <ass/ass.h>')}
 

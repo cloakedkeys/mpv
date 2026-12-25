@@ -3364,9 +3364,9 @@ Property list
     Unavailable for image subtitles, or if libass doesn't support groups.
 
 ``sub-text``
-    The current subtitle text regardless of sub visibility. Formatting is
-    stripped. If the subtitle is not text-based (i.e. DVD/BD subtitles), an
-    empty string is returned.
+    The current subtitle text regardless of sub visibility, but without lines
+    hidden by ``--sub-ass-hide-groups``. Formatting is stripped. If the subtitle
+    is not text-based (i.e. DVD/BD subtitles), an empty string is returned.
 
     This has sub-properties for different formats:
 

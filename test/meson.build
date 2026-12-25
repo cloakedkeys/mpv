@@ -170,6 +170,9 @@ if get_option('libmpv')
         exe = executable('libmpv-test-ass-groups', 'libmpv_test_ass_groups.c',
                          include_directories: incdir, dependencies: libmpv_dep)
         test('libmpv-test-ass-groups', exe, args: file, suite: 'libmpv')
+        if features['ass-event-hidden']
+            test('libmpv-test-ass-groups-text', exe, args: [file, 'text'], suite: 'libmpv')
+        endif
     endif
 
     # Old versions of ffmpeg are bugged when setting forced tracks and older
