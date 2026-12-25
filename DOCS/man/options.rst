@@ -2730,6 +2730,31 @@ Subtitles
     ``--sub-ass-compositor``. Not compatible with VSFilter: emoji can use
     another font than without this option.
 
+``--sub-ass-hide-groups=<name1,name2,...>``
+    Hide all lines of ASS subtitles belonging to one of these groups. This is
+    experimental, and has no effect if libass doesn't support it.
+
+    By default, dialogue belongs to ``Dialogue``, and typesetting to ``Signs``.
+    Which one it is has to be guessed for most scripts. The author can put styles
+    and lines into other groups like ``Songs`` or ``Logos`` instead. Names aren't
+    case-sensitive. See the ``sub-ass-groups`` property for those of the current
+    track.
+
+    Each line only has a single group, so hiding ``Dialogue`` doesn't affect
+    ``Songs``. Other lines are placed as if the hidden ones didn't exist. Text
+    subtitles in other formats usually only consist of ``Dialogue``.
+
+    This has no effect with ``--sub-ass=no`` and ``--sub-ass-override=strip``.
+    ``sub-seek`` and properties like ``sub-text`` still include hidden lines.
+
+    This is a string list option. See `List Options`_ for details.
+
+    .. admonition:: Example
+
+        - ``--sub-ass-hide-groups=Dialogue,Songs`` for watching a dub
+        - ``F8 change-list sub-ass-hide-groups toggle Signs`` in input.conf hides
+          signs, or shows them again
+
 ``--sub-ass-prune-delay=<-1|seconds>``
     Set the delay for automatic pruning of events from memory in libass. When
     enabled, subtitle events are removed from memory once their end timestamp is

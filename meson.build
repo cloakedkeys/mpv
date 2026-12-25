@@ -374,6 +374,8 @@ endif
 
 features += {'ass-compositor': cc.has_function('ass_compositor_new', dependencies: libass,
                                                prefix: '#include <ass/ass.h>')}
+features += {'ass-groups': cc.has_function('ass_track_set_group_hidden', dependencies: libass,
+                                           prefix: '#include <ass/ass.h>')}
 features += {'ass-peak-luminance': cc.has_member('ASS_Track', 'PeakLuminance', dependencies: libass,
                                                  prefix: '#include <ass/ass.h>')}
 

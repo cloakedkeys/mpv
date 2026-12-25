@@ -1,0 +1,2 @@
+add `--sub-ass-hide-groups` option
+add `sub-ass-groups` property

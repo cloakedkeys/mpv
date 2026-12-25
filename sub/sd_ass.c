@@ -100,6 +100,9 @@ struct sd_ass_priv {
     struct compositor_colors colors;
     struct sub_bitmap *regions;
 #endif
+#if HAVE_ASS_GROUPS
+    char **hidden_groups;   // applied to ass_track
+#endif
     struct seen_packet *seen_packets;
     int num_seen_packets;
     bool check_animated;
@@ -299,6 +302,25 @@ static void enable_output(struct sd *sd, bool enable)
     }
 }
 
+#if HAVE_ASS_GROUPS
+static const struct m_option group_list = {.type = CONF_TYPE_STRING_LIST};
+
+static void update_hidden_groups(struct sd *sd)
+{
+    struct sd_ass_priv *ctx = sd->priv;
+    char ***old = &ctx->hidden_groups, ***new = &sd->opts->ass_hide_groups;
+    if (m_option_equal(&group_list, old, new))
+        return;
+    for (int n = 0; *old && (*old)[n]; n++)
+        ass_track_set_group_hidden(ctx->ass_track, (*old)[n], 0);
+    for (int n = 0; *new && (*new)[n]; n++) {
+        if (ass_track_set_group_hidden(ctx->ass_track, (*new)[n], 1) < 0)
+            MP_WARN(sd, "Can't hide the group '%s'.\n", (*new)[n]);
+    }
+    m_option_copy(&group_list, old, new);
+}
+#endif
+
 static void assobjects_init(struct sd *sd)
 {
     struct sd_ass_priv *ctx = sd->priv;
@@ -340,6 +362,10 @@ static void assobjects_init(struct sd *sd)
     ass_configure_prune(ctx->ass_track, sd->opts->ass_prune_delay * 1000.0);
 #endif
 
+#if HAVE_ASS_GROUPS
+    update_hidden_groups(sd);
+#endif
+
     enable_output(sd, true);
     ass_set_cache_limits(ctx->ass_renderer, sd->opts->sub_glyph_limit, sd->opts->sub_bitmap_max_size);
 }
@@ -350,6 +376,9 @@ static void assobjects_destroy(struct sd *sd)
 
     ass_free_track(ctx->ass_track);
     ass_free_track(ctx->shadow_track);
+#if HAVE_ASS_GROUPS
+    m_option_free(&group_list, &ctx->hidden_groups);
+#endif
     enable_output(sd, false);
     ass_library_done(ctx->ass_library);
 }
@@ -1548,6 +1577,18 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         ctx->blend_signs = *(bool *)arg;
         return CONTROL_OK;
 #endif
+#if HAVE_ASS_GROUPS
+    case SD_CTRL_GET_ASS_GROUPS: {
+        char **names = NULL;
+        int num = 0;
+        const char *name;
+        while ((name = ass_track_get_group(ctx->ass_track, num)))
+            MP_TARRAY_APPEND(NULL, names, num, talloc_strdup(NULL, name));
+        MP_TARRAY_APPEND(NULL, names, num, NULL);
+        *(char ***)arg = names;
+        return CONTROL_OK;
+    }
+#endif
     case SD_CTRL_RESET_SOFT:
         ctx->clear_once = true;
         reset(sd);
@@ -1580,6 +1621,9 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             assobjects_destroy(sd);
             assobjects_init(sd);
         }
+#if HAVE_ASS_GROUPS
+        update_hidden_groups(sd);
+#endif
         ctx->ass_configured = false; // ass always needs to be reconfigured
 #if HAVE_ASS_COMPOSITOR
         ctx->colors_configured = false;

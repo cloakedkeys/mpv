@@ -3514,6 +3514,27 @@ static int mp_property_sub_ass_extradata(void *ctx, struct m_property *prop,
     return M_PROPERTY_NOT_IMPLEMENTED;
 }
 
+static int mp_property_sub_ass_groups(void *ctx, struct m_property *prop,
+                                      int action, void *arg)
+{
+    MPContext *mpctx = ctx;
+    struct track *track = mpctx->current_track[0][STREAM_SUB];
+    struct dec_sub *sub = track ? track->d_sub : NULL;
+    if (!sub)
+        return M_PROPERTY_UNAVAILABLE;
+
+    switch (action) {
+    case M_PROPERTY_GET_TYPE:
+        *(struct m_option *)arg = (struct m_option){.type = CONF_TYPE_STRING_LIST};
+        return M_PROPERTY_OK;
+    case M_PROPERTY_GET:
+        if (sub_control(sub, SD_CTRL_GET_ASS_GROUPS, arg) != CONTROL_OK)
+            return M_PROPERTY_UNAVAILABLE;
+        return M_PROPERTY_OK;
+    }
+    return M_PROPERTY_NOT_IMPLEMENTED;
+}
+
 static int mp_property_sub_text(void *ctx, struct m_property *prop,
                                 int action, void *arg)
 {
@@ -4868,6 +4889,7 @@ static const struct m_property mp_properties_base[] = {
     {"secondary-sub-pos", mp_property_sub_pos,
         .priv = (void *)&(const int){1}},
     {"sub-ass-extradata", mp_property_sub_ass_extradata},
+    {"sub-ass-groups", mp_property_sub_ass_groups},
     {"sub-text", mp_property_sub_text,
         .priv = (void *)&(const int[]){0, SD_TEXT_TYPE_PLAIN}},
     {"secondary-sub-text", mp_property_sub_text,
@@ -4967,7 +4989,7 @@ static const char *const *const mp_event_property_change[] = {
       "video-speed-correction", "vo-delayed-frame-count", "mistimed-frame-count",
       "vsync-ratio", "estimated-display-fps",
       "vsync-jitter", "sub-text",
-      "secondary-sub-text", "audio-bitrate", "video-bitrate", "sub-bitrate",
+      "secondary-sub-text", "sub-ass-groups", "audio-bitrate", "video-bitrate", "sub-bitrate",
       "decoder-frame-drop-count", "frame-drop-count", "video-frame-info",
       "vf-metadata", "af-metadata", "sub-start", "sub-end", "secondary-sub-start",
       "secondary-sub-end", "sub-lines", "secondary-sub-lines", "video-out-params",

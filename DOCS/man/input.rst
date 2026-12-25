@@ -3352,6 +3352,17 @@ Property list
     The extradata is returned as a string as-is. This property is not
     available for non-ASS subtitle tracks.
 
+``sub-ass-groups``
+    Names of all groups in the current text subtitle track, which can be hidden
+    with ``--sub-ass-hide-groups``. ``Dialogue`` and ``Signs`` are always the
+    first ones, even if no line belongs to them. With subtitles inside of the
+    video file, groups only used by single lines are added once these are read.
+
+    When querying the property with the client API using ``MPV_FORMAT_NODE``,
+    or with Lua ``mp.get_property_native``, this will return an array of strings.
+
+    Unavailable for image subtitles, or if libass doesn't support groups.
+
 ``sub-text``
     The current subtitle text regardless of sub visibility. Formatting is
     stripped. If the subtitle is not text-based (i.e. DVD/BD subtitles), an
