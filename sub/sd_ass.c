@@ -1112,8 +1112,10 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
     }
 
     // Never convert colors of other SDR scripts on SDR video because of
-    // headers, as they are supposed to match the video.
-    c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
+    // headers, as they are supposed to match the video. If a script wasn't made
+    // for a certain video, it wasn't made for old VSFilter without the header.
+    if (track->ColorMatch != ASS_COLOR_MATCH_GENERIC || track->YCbCrMatrix != YCBCR_DEFAULT)
+        c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
     if (video_hdr) {
         if (regions && declared) {
             region->mode = SUB_COLOR_SPACE;
