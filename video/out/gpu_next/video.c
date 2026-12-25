@@ -624,6 +624,17 @@ static void dup_stereo_parts(struct mppl_video *p, struct osd_entry *entry, int 
     }
 }
 
+// Color space of the video as passed to libplacebo, see map_frame(). It treats
+// overlays like the video only if they use exactly the same.
+static struct pl_color_space video_overlay_color(const struct mppl_video *p,
+                                                 const struct mp_image *src)
+{
+    struct pl_color_space color = src->params.color;
+    if (color.transfer == PL_COLOR_TRC_SRGB)
+        color.transfer = p->srgb_input_trc;
+    return color;
+}
+
 static struct pl_color_space bgra_overlay_color(struct mppl_video *p,
                                                 const struct sub_bitmaps *item,
                                                 const struct sub_bitmap *b,
@@ -635,7 +646,7 @@ static struct pl_color_space bgra_overlay_color(struct mppl_video *p,
     if (src && (item->video_color_space || b->bgra.video_color_space)) {
         // Muxed image subtitles and overlays tagged with video_colorspace
         // are in the video's colorspace
-        color = src->params.color;
+        color = video_overlay_color(p, src);
         if (pl_color_transfer_is_hdr(color.transfer)) {
             // Don't apply `image_subs_hdr_peak` for overlays.
             if (!b->bgra.video_color_space) {
@@ -688,7 +699,7 @@ static struct pl_color_space libass_overlay_color(struct mppl_video *p,
     struct pl_color_space color = pl_color_space_srgb;
 
     if (src && item->video_color_space && !pl_color_transfer_is_hdr(src->params.color.transfer))
-        color = src->params.color;
+        color = video_overlay_color(p, src);
     if (src && pl_color_transfer_is_hdr(src->params.color.transfer) &&
         p->next_opts->sub_hdr_peak)
     {
@@ -712,7 +723,7 @@ static struct pl_color_space region_overlay_color(struct mppl_video *p,
     // Has to be equal to the one of the image, so libplacebo uses the same
     // tone mapping. This way, colors matching the video still do afterwards.
     if (region->mode == SUB_COLOR_VIDEO && src)
-        return src->params.color;
+        return video_overlay_color(p, src);
     struct pl_color_space text = libass_overlay_color(p, item, src, ref_luma);
     if (region->mode != SUB_COLOR_SPACE)
         return text;
@@ -2806,6 +2817,11 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
     if (!args->osd)
         osd_flags |= OSD_DRAW_SUB_ONLY;
 
+    // Same as for image.color above
+    enum pl_color_transfer srgb_input_trc = p->srgb_input_trc;
+    if (!args->scaled)
+        p->srgb_input_trc = get_srgb_input_trc(p, NULL);
+
     // The size can be different from the one in the window
     struct frame_priv *fp = mpi->priv;
     struct hdr_layer *window_layer = fp->hdr_layer;
@@ -2824,6 +2840,7 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
         fp->hdr_layer = hdr.layer;
         image.num_overlays = 0;
     }
+    p->srgb_input_trc = srgb_input_trc;
     if (fp->hdr_layer) {
         add_hdr_subs_hook(p, &params,
                           blend_subs == BLEND_SUBS_VIDEO ? 0 : image.rotation, false,
