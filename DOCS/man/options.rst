@@ -2695,11 +2695,18 @@ Subtitles
     ``complex`` is the default. If libass hasn't been compiled against HarfBuzz,
     libass silently reverts to ``simple``.
 
-``--sub-ass-compositor=<yes|no>``
+``--sub-ass-compositor=<yes|no|auto>``
     Let libass blend ASS subtitles into a few images, instead of drawing a list
-    of masks with one color each (default: no). This is experimental, and has no
-    effect if libass doesn't support it. It works with all VOs, and
-    ``--vo=gpu-next`` only uploads images which have changed.
+    of masks with one color each. This is experimental, and has no effect if
+    libass doesn't support it. It works with all VOs, and ``--vo=gpu-next`` only
+    uploads images which have changed.
+
+    :auto:      Only for scripts which need it for their colors, as described below
+                (default). These are scripts for HDR (``Transfer Function: PQ`` or
+                ``HLG``), and those with ``Color Match: Generic`` or
+                ``Reference White``.
+    :yes:       For all scripts.
+    :no:        Never. All colors are treated as SDR then.
 
     Subtitles are blended in their own color space before converting them to the
     one of the display. Hence, transparent overlapping text can look slightly
@@ -2726,9 +2733,9 @@ Subtitles
     SDR video don't have to be converted, this isn't needed.
 
 ``--sub-ass-color-glyphs=<yes|no>``
-    Use the colors of fonts, e.g. for emoji (default: yes). This requires
-    ``--sub-ass-compositor``. Not compatible with VSFilter: emoji can use
-    another font than without this option.
+    Use the colors of fonts, e.g. for emoji (default: yes). This only has an effect
+    if ``--sub-ass-compositor`` is used for the script. Not compatible with
+    VSFilter: emoji can use another font than without this option.
 
 ``--sub-ass-hide-groups=<name1,name2,...>``
     Hide all lines of ASS subtitles belonging to one of these groups. This is
@@ -2757,8 +2764,8 @@ Subtitles
 
 ``--sub-ass-signs-res=<display|video>``
     Resolution for rendering the typesetting of ASS subtitles. Requires
-    ``--sub-ass-compositor`` and ``--vo=gpu-next``, and has no effect if libass
-    doesn't support it. This is experimental.
+    ``--sub-ass-compositor=yes`` for most scripts, and ``--vo=gpu-next``. Has no
+    effect if libass doesn't support it. This is experimental.
 
     :display:   Same as for dialogue (default). Always sharp, but if the video is
                 scaled, signs consisting of several shapes can have thin gaps.

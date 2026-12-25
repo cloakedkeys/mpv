@@ -127,7 +127,7 @@ struct mp_subtitle_opts {
     int sub_hinting;
     int sub_shaper;
     double ass_prune_delay;
-    bool ass_compositor;
+    int ass_compositor;
     bool ass_color_glyphs;
     char **ass_hide_groups;
     int ass_signs_res;
