@@ -214,6 +214,64 @@ static double test_scaled(int *covered)
     return error;
 }
 
+// Signs right next to the video, in black bars. Because of rounding, they can seem
+// to touch it, but must not be drawn with it, where they would be cut off.
+static void check_edges(int size, int pos, int dst_size)
+{
+    static uint16_t pixels[2 * 2 * 4];
+    int end = pos + dst_size;
+    struct mp_rect video = {pos, pos, end, end};
+    float scale = dst_size / (float)size;
+    struct sub_bitmap parts[8] = {
+        // Outside: right, below, left, above
+        {.x = size, .y = size / 2}, {.x = size / 2, .y = size},
+        {.x = -2, .y = size / 2}, {.x = size / 2, .y = -2},
+        // One pixel within the video
+        {.x = size - 1, .y = size / 2}, {.x = size / 2, .y = size - 1},
+        {.x = -1, .y = size / 2}, {.x = size / 2, .y = -1},
+    };
+    for (int n = 0; n < 8; n++) {
+        struct sub_bitmap *b = &parts[n];
+        b->w = b->h = b->dw = b->dh = 2;
+        b->stride = 16;
+        b->bitmap = pixels;
+        b->region_color = b->region_scaled = 1;
+        b->id = n + 1;
+    }
+    struct sub_bitmaps in = {
+        .deep_regions = true,
+        .num_parts = 8,
+        .parts = parts,
+        .region_colors[1].mode = SUB_COLOR_VIDEO,
+        .region_res = {pos, pos, scale, scale},
+    };
+    uint64_t last_id = 0;
+    struct split_regions *s = split_regions(NULL, &in, video, &last_id);
+    assert_int_equal(s->num_before, 4);
+    assert_int_equal(s->num_after, 8);
+    for (int n = 0; n < 4; n++) {
+        assert_int_equal(s->before[n].id, n + 5);
+        // Not changed at all
+        assert_int_equal(s->after[n].id, n + 1);
+        // Only what is outside
+        const struct sub_bitmap *a = &s->after[n + 4];
+        assert_int_equal(n % 2 ? a->y : a->x, n < 2 ? size : -1);
+        assert_int_equal(n % 2 ? a->h : a->w, 1);
+        assert_int_equal(n % 2 ? a->w : a->h, 2);
+    }
+    talloc_free(s);
+}
+
+static void test_edges(void)
+{
+    static const int sizes[] = {240, 480, 576, 720, 1080, 1920, 2160};
+    check_edges(1080, 100, 313);
+    for (int n = 0; n < MP_ARRAY_SIZE(sizes); n++) {
+        for (int dst_size = 16; dst_size < 2200; dst_size++)
+            check_edges(sizes[n], dst_size * 7 % 300, dst_size);
+    }
+}
+
 // A sign covering dialogue, for all combinations of alpha. All colors of
 // typesetting have to be changed by tone mapping, but not those of dialogue.
 static double test_tone_mapping(void)
@@ -274,6 +332,7 @@ int main(void)
         error = MPMAX(error, test_scaled(&covered));
     printf("signs with another resolution: %g, %d parts drawn again\n", error, covered);
     assert_true(error < 1e-3 && covered > 500);
+    test_edges();
     error = test_tone_mapping();
     printf("with tone mapping: %g\n", error);
     assert_true(error < 1e-3);

@@ -1117,8 +1117,9 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
     mp_get_3d_side_by_side(stereo_mode, div);
     res.w /= div[0];
     res.h /= div[1];
-    // Each eye would need its own position, which can be between two pixels
-    if (div[0] * div[1] == 1)
+    // Each eye would need its own position, which can be between two pixels.
+    // PL_OVERLAY_COORDS_SRC_CROP already is the resolution of the video.
+    if (div[0] * div[1] == 1 && coords != PL_OVERLAY_COORDS_SRC_CROP)
         flags |= OSD_DRAW_SCALE_SIGNS;
     struct sub_bitmap_list *subs = osd_render(p->osd, res, pts, flags, p->sub_formats);
 

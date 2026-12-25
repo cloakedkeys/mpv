@@ -227,6 +227,20 @@ struct mp_rect sub_region_bounds(const struct sub_bitmaps *s, const struct sub_b
     return (struct mp_rect){floorf(rc.x0), floorf(rc.y0), ceilf(rc.x1), ceilf(rc.y1)};
 }
 
+// The video in the pixels of parts with region_scaled. Its edges are between two of
+// them, except if they are at the edges of the screen, where nothing is visible
+// outside.
+static struct mp_rect scaled_video(const struct sub_region_res *r, struct mp_rect video)
+{
+    const float eps = 1e-2;
+    return (struct mp_rect){
+        floorf((video.x0 - r->x) / r->scale_x + eps),
+        floorf((video.y0 - r->y) / r->scale_y + eps),
+        ceilf((video.x1 - r->x) / r->scale_x - eps),
+        ceilf((video.y1 - r->y) / r->scale_y - eps),
+    };
+}
+
 struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *in,
                                     struct mp_rect video, uint64_t *last_id)
 {
@@ -241,31 +255,23 @@ struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *i
         }
 
         struct mp_rect all = part_rect(b);
-        struct mp_rect rc = b->region_scaled ? sub_region_bounds(in, b) : all;
-        if (!mp_rect_intersection(&rc, &video)) {
+        // Within the video: in pixels of the screen, and of the part
+        struct mp_rect screen = b->region_scaled ? sub_region_bounds(in, b) : all;
+        struct mp_rect rc = b->region_scaled ? scaled_video(&in->region_res, video) : video;
+        // Because of rounding, a part next to the video can seem to touch it on the
+        // screen, but has to be drawn afterwards.
+        if (!mp_rect_intersection(&screen, &video) || !mp_rect_intersection(&rc, &all)) {
             MP_TARRAY_APPEND(s, s->after, s->num_after, *b);
             continue;
         }
         MP_TARRAY_APPEND(s, s->before, s->num_before, *b);
         if (b->region_scaled) {
-            struct mp_rect area = covered_area(s, rc);
+            struct mp_rect area = covered_area(s, screen);
             if (mp_rect_w(area)) {
                 struct sub_bitmap scaled = scale_part(NULL, in, b, area);
                 cover_parts(s, &scaled, area, owned, last_id);
                 talloc_free(scaled.bitmap);
             }
-            // The edges of the video are between two pixels of the part, except if
-            // they are at the edges of the screen, where nothing is visible outside.
-            const struct sub_region_res *r = &in->region_res;
-            const float eps = 1e-2;
-            rc = (struct mp_rect){
-                floorf((video.x0 - r->x) / r->scale_x + eps),
-                floorf((video.y0 - r->y) / r->scale_y + eps),
-                ceilf((video.x1 - r->x) / r->scale_x - eps),
-                ceilf((video.y1 - r->y) / r->scale_y - eps),
-            };
-            if (!mp_rect_intersection(&rc, &all))
-                continue;
         } else {
             cover_parts(s, b, rc, owned, last_id);
         }
