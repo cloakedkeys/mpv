@@ -166,6 +166,12 @@ if get_option('libmpv')
                      dependencies: [libmpv_dep, libavutil])
     test('libmpv-test-aes-ctr', exe, suite: 'libmpv')
 
+    if features['ass-groups']
+        exe = executable('libmpv-test-ass-groups', 'libmpv_test_ass_groups.c',
+                         include_directories: incdir, dependencies: libmpv_dep)
+        test('libmpv-test-ass-groups', exe, args: file, suite: 'libmpv')
+    endif
+
     # Old versions of ffmpeg are bugged when setting forced tracks and older
     # versions of meson don't support the custom version checking argument.
     if meson.version().version_compare('>= 1.5.0')

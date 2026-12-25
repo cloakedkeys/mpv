@@ -25,6 +25,7 @@ enum sd_ctrl {
     SD_CTRL_APPLY_DVDNAV,   // const struct stream_nav_state *
     SD_CTRL_HAS_VIDEO_TYPESETTING,  // bool *, only set if true
     SD_CTRL_SET_BLEND_SIGNS,    // bool *, see OSD_DRAW_BLEND_SIGNS
+    SD_CTRL_GET_ASS_GROUPS, // char ***, to be freed like a string list option
 };
 
 enum sd_text_type {

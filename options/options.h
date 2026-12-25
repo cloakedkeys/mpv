@@ -129,6 +129,7 @@ struct mp_subtitle_opts {
     double ass_prune_delay;
     bool ass_compositor;
     bool ass_color_glyphs;
+    char **ass_hide_groups;
     bool ass_justify;
     bool sub_clear_on_seek;
     int teletext_page;
