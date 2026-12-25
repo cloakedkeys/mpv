@@ -374,6 +374,8 @@ endif
 
 features += {'ass-compositor': cc.has_function('ass_compositor_new', dependencies: libass,
                                                prefix: '#include <ass/ass.h>')}
+features += {'ass-peak-luminance': cc.has_member('ASS_Track', 'PeakLuminance', dependencies: libass,
+                                                 prefix: '#include <ass/ass.h>')}
 
 subrandr = dependency('subrandr', version: '>= 1.1.0', required: get_option('subrandr'))
 features += {'subrandr': subrandr.found()}

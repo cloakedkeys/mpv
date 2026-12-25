@@ -2706,12 +2706,12 @@ Subtitles
     different if these are not the same.
 
     The optional script headers ``Color Primaries``, ``Transfer Function``,
-    ``Reference White`` and ``Color Match`` are used as well:
+    ``Reference White``, ``Peak Luminance`` and ``Color Match`` are used as well:
 
     - If the transfer function is ``PQ`` or ``HLG``, typesetting is converted to
       the color space of the video, and displayed like the video including tone
-      mapping. On SDR video, it's tone mapped to SDR, assuming a peak of 1000
-      cd/m². Dialogue is always SDR.
+      mapping. On SDR video, it's tone mapped to SDR from ``Peak Luminance``, or
+      1000 cd/m² if the script doesn't have this header. Dialogue is always SDR.
     - Other scripts on HDR video use the declared SDR color space and white
       level. The latter can be overridden with ``--sub-hdr-peak``.
     - Other scripts on SDR video are only converted for ``Color Match: Generic``.

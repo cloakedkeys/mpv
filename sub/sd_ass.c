@@ -921,15 +921,26 @@ static void set_color_map(struct color_map *map, struct pl_color_space src,
     };
 }
 
-// SDR white is mapped to the largest value. Without knowing how the script was
-// mastered, assume the most common peak luminance.
+// SDR white is mapped to the largest value.
 static void set_tone_map(struct color_map *map, struct pl_color_space src,
-                         struct pl_color_space dst, float white)
+                         struct pl_color_space dst, float white, float peak)
 {
     set_color_map(map, src, dst, 1);
     map->tone_map = true;
     map->white = white;
-    map->peak = MPMAX(1000, white);
+    map->peak = MPMAX(peak, white);
+}
+
+// Luminance of the brightest color. If the script doesn't declare it, assume the
+// most common peak luminance of mastering displays.
+static float get_script_peak(const ASS_Track *track)
+{
+#if HAVE_ASS_PEAK_LUMINANCE
+    // The library can be older than the headers
+    if (ass_library_version() >= 0x01705002 && track->PeakLuminance)
+        return track->PeakLuminance;
+#endif
+    return 1000;
 }
 
 // What the headers of the script declare, 0 for anything unspecified.
@@ -995,6 +1006,7 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
     struct pl_color_space script = get_script_color(track);
     // The gain is only needed between SDR and HDR
     float white = script.hdr.max_luma ? script.hdr.max_luma / PL_COLOR_SDR_WHITE : 1;
+    float peak = get_script_peak(track);
 
     if (is_hdr_script(track)) {
         // Dialogue is always SDR. On SDR video, it's the same as in SDR scripts.
@@ -1019,13 +1031,13 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
             if (video_hdr) {
                 set_color_map(script_map, script, video, 1);
             } else {
-                set_tone_map(script_map, script, video, white * PL_COLOR_SDR_WHITE);
+                set_tone_map(script_map, script, video, white * PL_COLOR_SDR_WHITE, peak);
             }
             set_color_map(font_map, pl_color_space_srgb, video, video_hdr ? white : 1);
             if (video_hdr)
                 region->mode = SUB_COLOR_VIDEO;
         } else {
-            set_tone_map(script_map, script, pl_color_space_srgb, white * PL_COLOR_SDR_WHITE);
+            set_tone_map(script_map, script, pl_color_space_srgb, white * PL_COLOR_SDR_WHITE, peak);
         }
         return;
     }
