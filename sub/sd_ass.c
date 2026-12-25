@@ -147,6 +147,9 @@ static bool get_mangle_matrices(struct sd *sd, struct mangle_matrices *m);
 static void mangle_color(struct mangle_matrices *m, int bits, int rgb[3]);
 static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts);
 static void fill_plaintext(struct sd *sd, double pts);
+#if HAVE_ASS_COMPOSITOR
+static bool use_compositor(const struct sd *sd, const ASS_Track *track, bool converted);
+#endif
 
 static const struct sd_filter_functions *const filters[] = {
     // Note: list order defines filter order.
@@ -697,7 +700,7 @@ static void configure_ass(struct sd *sd, struct mp_osd_res *dim,
     }
 #if HAVE_ASS_COMPOSITOR
     ass_track_set_feature(track, ASS_FEATURE_COLOR_GLYPHS,
-                          opts->ass_compositor && opts->ass_color_glyphs);
+                          use_compositor(sd, track, converted) && opts->ass_color_glyphs);
 #endif
     ass_set_font_scale(priv, set_font_scale);
     ass_set_hinting(priv, set_hinting);
@@ -1020,6 +1023,15 @@ static bool is_hdr_script(const ASS_Track *track)
     return pl_color_transfer_is_hdr(get_script_color(track).transfer);
 }
 
+static bool use_compositor(const struct sd *sd, const ASS_Track *track, bool converted)
+{
+    if (sd->opts->ass_compositor >= 0)
+        return sd->opts->ass_compositor;
+    // Only for scripts with headers which don't have an effect without it
+    return !converted && (is_hdr_script(track) || track->ReferenceWhite > 0 ||
+                          track->ColorMatch == ASS_COLOR_MATCH_GENERIC);
+}
+
 // Whether typesetting is made for a video like this, so its color space is used.
 static bool has_video_typesetting(const struct sd_ass_priv *ctx, const ASS_Track *track)
 {
@@ -1314,14 +1326,14 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
         fill_plaintext(sd, pts);
 
 #if HAVE_ASS_COMPOSITOR
-    if (opts->ass_compositor)
+    if (use_compositor(sd, track, converted))
         return get_compositor_bitmaps(sd, track, ts, format, !converted);
 #endif
 
     int changed;
     ASS_Image *imgs = ass_render_frame(renderer, track, ts, &changed);
 #if HAVE_ASS_COMPOSITOR
-    if (ctx->compositor) { // was just disabled
+    if (ctx->compositor) { // isn't used anymore
         destroy_compositor(ctx);
         changed = 2;
     }
@@ -1622,7 +1634,7 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         return CONTROL_OK;
 #if HAVE_ASS_COMPOSITOR
     case SD_CTRL_HAS_VIDEO_TYPESETTING:
-        if (sd->opts->ass_compositor && !ctx->is_converted &&
+        if (!ctx->is_converted && use_compositor(sd, ctx->ass_track, false) &&
             has_video_typesetting(ctx, ctx->ass_track))
             *(bool *)arg = true;
         return CONTROL_OK;
