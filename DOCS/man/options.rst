@@ -2755,6 +2755,19 @@ Subtitles
         - ``F8 change-list sub-ass-hide-groups toggle Signs`` in input.conf hides
           signs, or shows them again
 
+``--sub-ass-signs-res=<display|video>``
+    Resolution for rendering the typesetting of ASS subtitles. Requires
+    ``--sub-ass-compositor`` and ``--vo=gpu-next``, and has no effect if libass
+    doesn't support it. This is experimental.
+
+    :display:   Same as for dialogue (default). Always sharp, but if the video is
+                scaled, signs consisting of several shapes can have thin gaps.
+    :video:     Same as the video, and scaled like it. There are no gaps, and signs
+                are as sharp as the video. This is much faster if the video is
+                smaller than the window, but slower if it's larger.
+
+    Not used for side-by-side and top-bottom 3D video.
+
 ``--sub-ass-prune-delay=<-1|seconds>``
     Set the delay for automatic pruning of events from memory in libass. When
     enabled, subtitle events are removed from memory once their end timestamp is

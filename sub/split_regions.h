@@ -16,11 +16,16 @@ struct split_regions {
     int num_after;
 };
 
+// Pixels of the screen which are covered by a part, at least partially.
+struct mp_rect sub_region_bounds(const struct sub_bitmaps *s, const struct sub_bitmap *b);
+
 // Draw all parts using SUB_COLOR_VIDEO before converting colors. The result is
 // the same as from drawing everything in order:
 //  - If one of them covers something which has to be drawn after converting,
 //    it's drawn again on top of only that, and that gets more transparent.
 //  - The parts outside of the video are only drawn afterwards.
+//  - Parts with region_scaled still have it if they are drawn as a whole. What is
+//    drawn again on top of others is already scaled.
 // Has to be used with 16-bit parts only. New or changed parts get unique ids
 // based on *last_id, with the highest bit set. Pixels of all others still
 // belong to in.

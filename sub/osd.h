@@ -58,6 +58,9 @@ struct sub_bitmap {
     // sub_bitmaps.id_space have equal sizes and pixels. Never 0.
     uint64_t id;
     int region_color; // index in sub_bitmaps.region_colors
+    // x, y, w and h are relative to sub_bitmaps.region_res instead of the screen,
+    // see sub_region_rect(). dw and dh aren't used.
+    bool region_scaled;
 
     union {
         struct {
@@ -120,9 +123,27 @@ struct sub_bitmaps {
     // spaces selected by sub_bitmap.region_color
     bool deep_regions;
     struct sub_region_color region_colors[2];
+    // For parts with region_scaled: their position 0 on the screen, and how large
+    // one of their pixels is there. They have to be scaled with a bilinear filter.
+    struct sub_region_res {
+        float x, y, scale_x, scale_y;
+    } region_res;
 
     bool video_color_space; // True if the bitmap is in video color space
 };
+
+// Where a part of SUBBITMAP_REGIONS is on the screen
+static inline pl_rect2df sub_region_rect(const struct sub_bitmaps *s,
+                                         const struct sub_bitmap *b)
+{
+    const struct sub_region_res *r = &s->region_res;
+    if (!b->region_scaled)
+        return (pl_rect2df){b->x, b->y, b->x + b->dw, b->y + b->dh};
+    return (pl_rect2df){
+        r->x + b->x * r->scale_x, r->y + b->y * r->scale_y,
+        r->x + (b->x + b->w) * r->scale_x, r->y + (b->y + b->h) * r->scale_y,
+    };
+}
 
 struct sub_bitmap_list {
     // Combined change_id - of any of the existing items change (even if they
@@ -260,6 +281,8 @@ enum mp_osd_draw_flags {
     // The VO blends typesetting with the video before converting colors. Use
     // SUB_COLOR_VIDEO and deep_regions for it on SDR video too.
     OSD_DRAW_BLEND_SIGNS = (1 << 3),
+    // The VO supports sub_bitmap.region_scaled.
+    OSD_DRAW_SCALE_SIGNS = (1 << 4),
 };
 
 void osd_draw(struct osd_state *osd, struct mp_osd_res res,
