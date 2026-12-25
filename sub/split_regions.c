@@ -67,9 +67,9 @@ static void scale_pixel(uint16_t *dst, const uint16_t *src, float k)
 // With S and D being premultiplied and drawn above the video V, the result is
 //      S + (1 - Sa) * (D + (1 - Da) * V)
 //   =  Da * S + (1 - Sa) * D + (1 - Da) * (S + (1 - Sa) * V)
-// The last term is what is drawn before tone mapping. The first one is S with
-// its alpha multiplied by Da. For the second one to be right below that, D has
-// to be multiplied by (1 - Sa) / (1 - Da * Sa).
+// The last term is what is drawn before converting colors. The first one is S
+// with its alpha multiplied by Da. For the second one to be right below that, D
+// has to be multiplied by (1 - Sa) / (1 - Da * Sa).
 static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
                         struct mp_rect rc, bool *owned, uint64_t *last_id)
 {

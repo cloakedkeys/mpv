@@ -96,6 +96,7 @@ struct sd_ass_priv {
     bool compositor_deep;
     uint64_t compositor_id;
     bool colors_configured;
+    bool blend_signs;       // see OSD_DRAW_BLEND_SIGNS
     struct compositor_colors colors;
     struct sub_bitmap *regions;
 #endif
@@ -966,6 +967,16 @@ static bool is_hdr_script(const ASS_Track *track)
     return pl_color_transfer_is_hdr(get_script_color(track).transfer);
 }
 
+// Whether typesetting is made for a video like this, so its color space is used.
+static bool has_video_typesetting(const struct sd_ass_priv *ctx, const ASS_Track *track)
+{
+    const struct pl_color_space *video = &ctx->video_params.color;
+    if (pl_color_transfer_is_hdr(video->transfer))
+        return is_hdr_script(track);
+    return video->primaries && video->transfer && !is_hdr_script(track) &&
+           track->ColorMatch != ASS_COLOR_MATCH_GENERIC;
+}
+
 static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole role)
 {
     struct sd_ass_priv *ctx = sd->priv;
@@ -1045,6 +1056,8 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
         }
     } else if (regions && video_known) {
         set_color_map(font_map, pl_color_space_srgb, video, 1);
+        if (role == ASS_ROLE_TYPESETTING && ctx->blend_signs)
+            region->mode = SUB_COLOR_VIDEO;
     }
 }
 
@@ -1081,9 +1094,10 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
     if (format != SUBBITMAP_REGIONS)
         format = SUBBITMAP_BGRA;
 
-    // 8 bits aren't enough for blending with PQ
-    bool deep = format == SUBBITMAP_REGIONS && video_color_space && is_hdr_script(track) &&
-                pl_color_transfer_is_hdr(ctx->video_params.color.transfer);
+    // 8 bits aren't enough for blending with PQ, or before converting colors
+    bool deep = format == SUBBITMAP_REGIONS && video_color_space &&
+                has_video_typesetting(ctx, track) &&
+                (ctx->blend_signs || pl_color_transfer_is_hdr(ctx->video_params.color.transfer));
     if (ctx->compositor && ctx->compositor_deep != deep)
         destroy_compositor(ctx);
     if (!ctx->compositor) {
@@ -1512,9 +1526,14 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         ctx->check_animated = *(bool *)arg;
         return CONTROL_OK;
 #if HAVE_ASS_COMPOSITOR
-    case SD_CTRL_HAS_HDR_TYPESETTING:
-        if (sd->opts->ass_compositor && !ctx->is_converted && is_hdr_script(ctx->ass_track))
+    case SD_CTRL_HAS_VIDEO_TYPESETTING:
+        if (sd->opts->ass_compositor && !ctx->is_converted &&
+            has_video_typesetting(ctx, ctx->ass_track))
             *(bool *)arg = true;
+        return CONTROL_OK;
+    case SD_CTRL_SET_BLEND_SIGNS:
+        // This also changes deep_regions, so colors are configured again
+        ctx->blend_signs = *(bool *)arg;
         return CONTROL_OK;
 #endif
     case SD_CTRL_RESET_SOFT:

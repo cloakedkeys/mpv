@@ -16,9 +16,9 @@ struct split_regions {
     int num_after;
 };
 
-// Draw all parts using SUB_COLOR_VIDEO before tone mapping. The result is the
-// same as from drawing everything in order:
-//  - If one of them covers something which has to be drawn after tone mapping,
+// Draw all parts using SUB_COLOR_VIDEO before converting colors. The result is
+// the same as from drawing everything in order:
+//  - If one of them covers something which has to be drawn after converting,
 //    it's drawn again on top of only that, and that gets more transparent.
 //  - The parts outside of the video are only drawn afterwards.
 // Has to be used with 16-bit parts only. New or changed parts get unique ids

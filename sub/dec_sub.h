@@ -23,7 +23,8 @@ enum sd_ctrl {
     SD_CTRL_RESET_SOFT,
     SD_CTRL_UPDATE_OPTS,
     SD_CTRL_APPLY_DVDNAV,   // const struct stream_nav_state *
-    SD_CTRL_HAS_HDR_TYPESETTING,    // bool *, only set if true
+    SD_CTRL_HAS_VIDEO_TYPESETTING,  // bool *, only set if true
+    SD_CTRL_SET_BLEND_SIGNS,    // bool *, see OSD_DRAW_BLEND_SIGNS
 };
 
 enum sd_text_type {
