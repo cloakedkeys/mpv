@@ -60,7 +60,7 @@ struct color_map {
     bool tone_map;  // from HDR to SDR
     float peak, white; // in cd/m^2
     // Calculating this is slow, and it's needed again for each part of a frame
-    struct { uint32_t key; float rgb[3]; } cache[64];
+    struct { uint64_t key; float rgb[3]; } cache[64];
 };
 
 struct compositor_colors {
@@ -139,7 +139,7 @@ const struct m_sub_options mp_sub_filter_opts = {
 };
 
 static bool get_mangle_matrices(struct sd *sd, struct mangle_matrices *m);
-static void mangle_color(struct mangle_matrices *m, int rgb[3]);
+static void mangle_color(struct mangle_matrices *m, int bits, int rgb[3]);
 static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts);
 static void fill_plaintext(struct sd *sd, double pts);
 
@@ -844,10 +844,11 @@ static void map_color(struct color_map *map, float rgb[3])
     if (!map->enabled)
         return;
     if (map->tone_map) {
-        uint32_t key = 1u << 24;
+        // Scripts can have colors with 16 bits per component
+        uint64_t key = 1ull << 48;
         for (int n = 0; n < 3; n++)
-            key |= (uint32_t)lrintf(rgb[n] * 255) << (8 * n);
-        int pos = (key * 2654435761u) >> 26;
+            key |= (uint64_t)lrintf(MPCLAMP(rgb[n], 0, 1) * 65535) << (16 * n);
+        int pos = (key * 11400714819323198485ull) >> 58;
         if (map->cache[pos].key != key) {
             float res[3] = {rgb[0], rgb[1], rgb[2]};
             pl_color_linearize(&map->src, res);
@@ -877,12 +878,19 @@ static void convert_color(float rgb[3], ASS_ColorSource source,
         return;
     }
     if (c->roles[role].mangle) {
-        int color[3];
+        // VSFilter only knows colors with 8 bits, so round those like it. Don't
+        // lose precision of the others.
+        int color[3], bits = 8;
+        for (int n = 0; n < 3; n++) {
+            color[n] = lrintf(rgb[n] * 65535);
+            if (color[n] % 257)
+                bits = 16;
+        }
+        for (int n = 0; n < 3 && bits == 8; n++)
+            color[n] /= 257;
+        mangle_color(&c->matrices, bits, color);
         for (int n = 0; n < 3; n++)
-            color[n] = lrintf(rgb[n] * 255);
-        mangle_color(&c->matrices, color);
-        for (int n = 0; n < 3; n++)
-            rgb[n] = color[n] / 255.0f;
+            rgb[n] = color[n] / (float)((1 << bits) - 1);
     }
     map_color(&c->roles[role].script, rgb);
 }
@@ -1662,11 +1670,11 @@ static bool get_mangle_matrices(struct sd *sd, struct mangle_matrices *m)
     return true;
 }
 
-static void mangle_color(struct mangle_matrices *m, int rgb[3])
+static void mangle_color(struct mangle_matrices *m, int bits, int rgb[3])
 {
     int yuv[3];
-    mp_map_fixp_color(&m->rgb2yuv, 8, rgb, 8, yuv);
-    mp_map_fixp_color(&m->yuv2rgb, 8, yuv, 8, rgb);
+    mp_map_fixp_color(&m->rgb2yuv, bits, rgb, bits, yuv);
+    mp_map_fixp_color(&m->yuv2rgb, bits, yuv, bits, rgb);
 }
 
 static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
@@ -1683,7 +1691,7 @@ static void mangle_colors(struct sd *sd, struct sub_bitmaps *parts)
         int b = (color >>  8u) & 0xff;
         int a = 0xff - (color & 0xff);
         int rgb[3] = {r, g, b};
-        mangle_color(&m, rgb);
+        mangle_color(&m, 8, rgb);
         sb->libass.color = MP_ASS_RGBA(rgb[0], rgb[1], rgb[2], a);
     }
 }
