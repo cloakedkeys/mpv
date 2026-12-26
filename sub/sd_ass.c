@@ -96,6 +96,7 @@ struct sd_ass_priv {
     bool compositor_deep;
     uint64_t compositor_id;
     bool colors_configured;
+    bool has_emoji;
     bool blend_signs;       // see OSD_DRAW_BLEND_SIGNS
     bool scale_signs;       // see OSD_DRAW_SCALE_SIGNS
     struct compositor_colors colors;
@@ -325,6 +326,50 @@ static void update_hidden_groups(struct sd *sd)
 }
 #endif
 
+#if HAVE_ASS_COMPOSITOR
+// Whether libass uses the colors of a font for some of the text by default. Has
+// to be the same as is_emoji() in libass, so that symbols like U+2605 or U+266A,
+// which are common in complex scripts, don't count.
+static bool contains_emoji(bstr text)
+{
+    static const struct { int first, last; } ranges[] = {
+        {0x231A, 0x231B}, {0x23E9, 0x23EC}, {0x23F0, 0x23F0},
+        {0x23F3, 0x23F3}, {0x25FD, 0x25FE}, {0x2614, 0x2615},
+        {0x2648, 0x2653}, {0x267F, 0x267F}, {0x2693, 0x2693},
+        {0x26A1, 0x26A1}, {0x26AA, 0x26AB}, {0x26BD, 0x26BE},
+        {0x26C4, 0x26C5}, {0x26CE, 0x26CE}, {0x26D4, 0x26D4},
+        {0x26EA, 0x26EA}, {0x26F2, 0x26F3}, {0x26F5, 0x26F5},
+        {0x26FA, 0x26FA}, {0x26FD, 0x26FD}, {0x2705, 0x2705},
+        {0x270A, 0x270B}, {0x2728, 0x2728}, {0x274C, 0x274C},
+        {0x274E, 0x274E}, {0x2753, 0x2755}, {0x2757, 0x2757},
+        {0x2795, 0x2797}, {0x27B0, 0x27B0}, {0x27BF, 0x27BF},
+        {0x2B1B, 0x2B1C}, {0x2B50, 0x2B50}, {0x2B55, 0x2B55},
+        {0x1F004, 0x1F004}, {0x1F0CF, 0x1F0CF}, {0x1F18E, 0x1F18E},
+        {0x1F191, 0x1F19A}, {0x1F1E6, 0x1FAFF},
+    };
+    while (text.len) {
+        int c = bstr_decode_partial_utf8(&text);
+        if (c < 0x231A)
+            continue;
+        if (c == 0xFE0F)
+            return true;
+        for (int n = 0; n < MP_ARRAY_SIZE(ranges) && c >= ranges[n].first; n++) {
+            if (c <= ranges[n].last)
+                return true;
+        }
+    }
+    return false;
+}
+
+static void check_emoji(struct sd_ass_priv *ctx, bstr text)
+{
+    if (ctx->has_emoji || !contains_emoji(text))
+        return;
+    ctx->has_emoji = true;
+    ctx->ass_configured = false; // for ASS_FEATURE_COLOR_GLYPHS
+}
+#endif
+
 static void assobjects_init(struct sd *sd)
 {
     struct sd_ass_priv *ctx = sd->priv;
@@ -355,6 +400,12 @@ static void assobjects_init(struct sd *sd)
     }
     if (extradata)
         ass_process_codec_private(ctx->ass_track, extradata, extradata_size);
+#if HAVE_ASS_COMPOSITOR
+    ctx->has_emoji = false;
+    // Usually there are no lines yet.
+    for (int n = 0; n < ctx->ass_track->n_events; n++)
+        check_emoji(ctx, bstr0(ctx->ass_track->events[n].Text));
+#endif
 
     mp_ass_add_default_styles(sd, ctx->ass_track, opts, shared_opts);
 
@@ -474,6 +525,12 @@ static void filter_and_add(struct sd *sd, struct demux_packet *pkt)
     ass_process_chunk(ctx->ass_track, pkt->buffer, pkt->len,
                       floor(pkt->pts * 1000 + 1e-6),
                       floor(pkt->duration * 1000 + 1e-6));
+#if HAVE_ASS_COMPOSITOR
+    // Lines can arrive during playback, but always before they are displayed.
+    // This adds one at the end, or none if it's a duplicate.
+    if (track->n_events)
+        check_emoji(ctx, bstr0(track->events[track->n_events - 1].Text));
+#endif
     if (pkt != orig_pkt)
         talloc_free(pkt);
     // the seen and animated state is kept on the original packet
@@ -1027,9 +1084,12 @@ static bool use_compositor(const struct sd *sd, const ASS_Track *track, bool con
 {
     if (sd->opts->ass_compositor >= 0)
         return sd->opts->ass_compositor;
-    // Only for scripts with headers which don't have an effect without it
-    return !converted && (is_hdr_script(track) || track->ReferenceWhite > 0 ||
-                          track->ColorMatch == ASS_COLOR_MATCH_GENERIC);
+    // Only for scripts with emoji or headers which don't have an effect without
+    // it, as many or large signs can be slower. For plain text it doesn't matter.
+    const struct sd_ass_priv *ctx = sd->priv;
+    return converted || is_hdr_script(track) || track->ReferenceWhite > 0 ||
+           track->ColorMatch == ASS_COLOR_MATCH_GENERIC ||
+           (ctx->has_emoji && sd->opts->ass_color_glyphs);
 }
 
 // Whether typesetting is made for a video like this, so its color space is used.
@@ -1682,6 +1742,9 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             filters_init(sd);
             ctx->clear_once = true; // allow reloading on seeks
             reset(sd);
+#if HAVE_ASS_COMPOSITOR
+            ctx->has_emoji = false; // all lines are added again
+#endif
         }
         if (flags & UPDATE_SUB_HARD) {
             // ass_track will be recreated, so clear duplicate cache

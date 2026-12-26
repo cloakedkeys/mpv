@@ -2696,16 +2696,18 @@ Subtitles
     libass silently reverts to ``simple``.
 
 ``--sub-ass-compositor=<yes|no|auto>``
-    Let libass blend ASS subtitles into a few images, instead of drawing a list
+    Let libass blend text subtitles into a few images, instead of drawing a list
     of masks with one color each. This is experimental, and has no effect if
     libass doesn't support it. It works with all VOs, and ``--vo=gpu-next`` only
     uploads images which have changed.
 
-    :auto:      Only for scripts which need it for their colors, as described below
-                (default). These are scripts for HDR (``Transfer Function: PQ`` or
-                ``HLG``), and those with ``Color Match: Generic`` or
-                ``Reference White``.
-    :yes:       For all scripts.
+    :auto:      Only for scripts which need it for their colors, and for text
+                without styles like SRT (default). These are scripts with emoji
+                unless ``--sub-ass-color-glyphs=no`` is used, scripts for HDR
+                (``Transfer Function: PQ`` or ``HLG``), and those with
+                ``Color Match: Generic`` or ``Reference White``, as described
+                below.
+    :yes:       For all scripts. Can be slower if there are many or large signs.
     :no:        Never. All colors are treated as SDR then.
 
     Subtitles are blended in their own color space before converting them to the
@@ -2735,7 +2737,8 @@ Subtitles
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This only has an effect
     if ``--sub-ass-compositor`` is used for the script. Not compatible with
-    VSFilter: emoji can use another font than without this option.
+    VSFilter: emoji can use another font than without this option. Symbols like
+    U+2764 keep the color of the text, unless they are followed by U+FE0F.
 
 ``--sub-ass-hide-groups=<name1,name2,...>``
     Hide all lines of ASS subtitles belonging to one of these groups. This is
