@@ -82,6 +82,7 @@ struct dec_sub {
 
     struct demux_packet *new_segment;
     struct demux_packet **cached_pkts;
+    int first_cached_pkt; // can be before cached_pkt_pos if still visible
     int cached_pkt_pos;
     int num_cached_pkts;
 };
@@ -140,6 +141,7 @@ static void destroy_cached_pkts(struct dec_sub *sub)
         sub->cached_pkts[index] = NULL;
         ++index;
     }
+    sub->first_cached_pkt = 0;
     sub->cached_pkt_pos = 0;
     sub->num_cached_pkts = 0;
 }
@@ -307,8 +309,24 @@ static bool is_packet_visible(struct demux_packet *p, double video_pts)
            p->sub_duration < 0);
 }
 
+// Free packets before the current one, unless they are still visible. Those have
+// to be decoded again if the subtitle decoder is reinitialized.
+static void free_old_pkts(struct dec_sub *sub, double video_pts)
+{
+    while (sub->first_cached_pkt < sub->cached_pkt_pos) {
+        struct demux_packet **pkt = &sub->cached_pkts[sub->first_cached_pkt];
+        // Without a known duration, they end once the next one starts.
+        if ((*pkt)->sub_duration >= 0 && is_packet_visible(*pkt, video_pts))
+            break;
+        TA_FREEP(pkt);
+        sub->first_cached_pkt++;
+    }
+}
+
 static bool update_pkt_cache(struct dec_sub *sub, double video_pts)
 {
+    free_old_pkts(sub, video_pts);
+
     if (!sub->cached_pkts[sub->cached_pkt_pos])
         return false;
 
@@ -324,7 +342,6 @@ static bool update_pkt_cache(struct dec_sub *sub, double video_pts)
 
     if (next_pts < pts || end_pts < pts) {
         if (sub->cached_pkt_pos + 1 < sub->num_cached_pkts) {
-            TA_FREEP(&sub->cached_pkts[sub->cached_pkt_pos]);
             pkt = NULL;
             sub->cached_pkt_pos++;
         }
@@ -410,7 +427,7 @@ void sub_read_packets(struct dec_sub *sub, double video_pts, bool force,
 void sub_redecode_cached_packets(struct dec_sub *sub)
 {
     mp_mutex_lock(&sub->lock);
-    int index = sub->cached_pkt_pos;
+    int index = sub->first_cached_pkt;
     while (index < sub->num_cached_pkts) {
         sub->sd->driver->decode(sub->sd, sub->cached_pkts[index]);
         ++index;
