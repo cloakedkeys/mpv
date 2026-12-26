@@ -2720,7 +2720,7 @@ Subtitles
     - If the transfer function is ``PQ`` or ``HLG``, typesetting is converted to
       the color space of the video, and displayed like the video including tone
       mapping. On SDR video, it's tone mapped to SDR from ``Peak Luminance``, or
-      1000 cd/m² if the script doesn't have this header. Dialogue is always SDR.
+      1000 cd/m² if the script doesn't have this header. Dialogue is always sRGB.
     - Other scripts on HDR video use the declared SDR color space and white
       level. The latter can be overridden with ``--sub-hdr-peak``.
     - Other scripts on SDR video are only converted for ``Color Match: Generic``.
