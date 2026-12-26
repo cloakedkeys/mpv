@@ -401,6 +401,7 @@ static void assobjects_init(struct sd *sd)
     if (extradata)
         ass_process_codec_private(ctx->ass_track, extradata, extradata_size);
 #if HAVE_ASS_COMPOSITOR
+    ctx->has_emoji = false;
     // Usually there are no lines yet.
     for (int n = 0; n < ctx->ass_track->n_events; n++)
         check_emoji(ctx, bstr0(ctx->ass_track->events[n].Text));
@@ -521,13 +522,15 @@ static void filter_and_add(struct sd *sd, struct demux_packet *pkt)
             return;
     }
 
-#if HAVE_ASS_COMPOSITOR
-    // Lines can arrive during playback, but always before they are displayed.
-    check_emoji(ctx, (bstr){pkt->buffer, pkt->len});
-#endif
     ass_process_chunk(ctx->ass_track, pkt->buffer, pkt->len,
                       floor(pkt->pts * 1000 + 1e-6),
                       floor(pkt->duration * 1000 + 1e-6));
+#if HAVE_ASS_COMPOSITOR
+    // Lines can arrive during playback, but always before they are displayed.
+    // This adds one at the end, or none if it's a duplicate.
+    if (track->n_events)
+        check_emoji(ctx, bstr0(track->events[track->n_events - 1].Text));
+#endif
     if (pkt != orig_pkt)
         talloc_free(pkt);
     // the seen and animated state is kept on the original packet
@@ -1739,6 +1742,9 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             filters_init(sd);
             ctx->clear_once = true; // allow reloading on seeks
             reset(sd);
+#if HAVE_ASS_COMPOSITOR
+            ctx->has_emoji = false; // all lines are added again
+#endif
         }
         if (flags & UPDATE_SUB_HARD) {
             // ass_track will be recreated, so clear duplicate cache
