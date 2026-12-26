@@ -1,0 +1,100 @@
+[   0.002][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 26 2026 17:28:56
+[   0.002][v][cplayer] libplacebo version: v7.387.0 (v7.387.0)
+[   0.002][v][cplayer] FFmpeg version: 8.0.1-3ubuntu2
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      62.11.100
+[   0.002][v][cplayer]    libavdevice     62.1.100
+[   0.002][v][cplayer]    libavfilter     11.4.100
+[   0.002][v][cplayer]    libavformat     62.3.100
+[   0.002][v][cplayer]    libavutil       60.8.100
+[   0.002][v][cplayer]    libswresample   6.1.100
+[   0.002][v][cplayer]    libswscale      9.1.100
+[   0.002][v][cplayer] Configuration: -Dx11=enabled -Dvulkan=enabled -Dlibmpv=true -Dtests=true -Ddefault_library=shared -Dbuildtype=debugoptimized
+[   0.002][v][cplayer] List of enabled features: alsa build-date clone cplugins debug dmabuf-interop-gl dvbin egl egl-x11 ffmpeg gl glibc-thread-name glob glob-posix gpl iconv lcms2 libass libavdevice libdl libplacebo linux-fstatfs luajit memrchr pipe2 posix posix-shm ppoll pr-set-timerslack pthread-condattr-setclock pulse vaapi vaapi-x11 vdpau vector vk-khr-display vt.h vulkan x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.002][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 26 2026 17:28:56
+[   0.002][v][cplayer] libplacebo version: v7.387.0 (v7.387.0)
+[   0.002][v][cplayer] FFmpeg version: 8.0.1-3ubuntu2
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      62.11.100
+[   0.002][v][cplayer]    libavdevice     62.1.100
+[   0.002][v][cplayer]    libavfilter     11.4.100
+[   0.002][v][cplayer]    libavformat     62.3.100
+[   0.002][v][cplayer]    libavutil       60.8.100
+[   0.002][v][cplayer]    libswresample   6.1.100
+[   0.002][v][cplayer]    libswscale      9.1.100
+[   0.002][v][cplayer] Configuration: -Dx11=enabled -Dvulkan=enabled -Dlibmpv=true -Dtests=true -Ddefault_library=shared -Dbuildtype=debugoptimized
+[   0.002][v][cplayer] List of enabled features: alsa build-date clone cplugins debug dmabuf-interop-gl dvbin egl egl-x11 ffmpeg gl glibc-thread-name glob glob-posix gpl iconv lcms2 libass libavdevice libdl libplacebo linux-fstatfs luajit memrchr pipe2 posix posix-shm ppoll pr-set-timerslack pthread-condattr-setclock pulse vaapi vaapi-x11 vdpau vector vk-khr-display vt.h vulkan x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.002][d][global] home path: '' -> '-'
+[   0.002][d][global] user path: '~~home/' -> ''
+[   0.002][d][global] user path: '~~old_home/' -> ''
+[   0.002][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.002][d][stats] Loading lua script @stats.lua...
+[   0.002][d][console] Loading lua script @console.lua...
+[   0.002][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.002][d][select] Loading lua script @select.lua...
+[   0.002][d][positioning] Loading lua script @positioning.lua...
+[   0.002][d][commands] Loading lua script @commands.lua...
+[   0.003][d][context_menu] Loading lua script @context_menu.lua...
+[   0.003][v][clipboard] Initialized vo clipboard backend.
+[   0.003][d][commands] loading mp.defaults
+[   0.003][v][cplayer] Waiting for scripts...
+[   0.003][d][main] Destroying client handle...
+[   0.003][d][cplayer] Run command: quit, flags=64, args=[code="0"]
+[   0.007][d][context_menu] loading mp.defaults
+[   0.007][d][context_menu] loading @context_menu.lua
+[   0.007][d][console] loading mp.defaults
+[   0.007][d][context_menu] reading options for context_menu
+[   0.007][d][context_menu] script-opts/context_menu.conf not found.
+[   0.007][d][console] loading @console.lua
+[   0.008][d][ytdl_hook] loading mp.defaults
+[   0.008][d][stats] loading mp.defaults
+[   0.008][d][commands] loading @commands.lua
+[   0.008][d][auto_profiles] loading mp.defaults
+[   0.008][d][positioning] loading mp.defaults
+[   0.011][d][select] loading mp.defaults
+[   0.032][d][commands] reading options for commands
+[   0.032][d][commands] script-opts/commands.conf not found.
+[   0.033][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.033][d][ytdl_hook] reading options for ytdl_hook
+[   0.033][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.033][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.033][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.033][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.033][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.033][d][select] loading @select.lua
+[   0.035][d][select] reading options for select
+[   0.035][d][select] script-opts/select.conf not found.
+[   0.039][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.039][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.039][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.039][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.048][d][positioning] loading @positioning.lua
+[   0.048][d][positioning] reading options for positioning
+[   0.048][d][positioning] script-opts/positioning.conf not found.
+[   0.048][d][auto_profiles] loading @auto_profiles.lua
+[   0.050][d][stats] loading @stats.lua
+[   0.050][d][stats] reading options for stats
+[   0.050][d][stats] script-opts/stats.conf not found.
+[   0.051][d][console] reading options for console
+[   0.051][d][console] script-opts/console.conf not found.
+[   0.052][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.052][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.052][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.052][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.054][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.054][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.054][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.054][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.056][d][auto_profiles] Destroying client handle...
+[   0.057][v][cplayer] Done loading scripts.
+[   0.057][d][commands] Destroying client handle...
+[   0.057][d][dnd] Destroying client handle...
+[   0.057][d][context_menu] Destroying client handle...
+[   0.057][d][select] Destroying client handle...
+[   0.057][d][ytdl_hook] Destroying client handle...
+[   0.058][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   0.058][d][console] Destroying client handle...
+[   0.058][d][positioning] Destroying client handle...
+[   0.058][d][stats] Destroying client handle...
