@@ -1123,13 +1123,19 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
     float peak = get_script_peak(track);
 
     if (is_hdr_script(track)) {
-        // Dialogue is always SDR. On SDR video, it's the same as in SDR scripts.
+        // Dialogue is always sRGB. On SDR video, only convert primaries, so that
+        // it's as bright as in SDR scripts.
         if (role == ASS_ROLE_DIALOGUE) {
             if (video_hdr) {
                 region->mode = SUB_COLOR_SPACE;
                 region->space = pl_color_space_srgb;
                 region->space.hdr.max_luma = script.hdr.max_luma;
             } else if (regions && video_known) {
+                struct pl_color_space text = {
+                    .primaries = PL_COLOR_PRIM_BT_709,
+                    .transfer = video.transfer,
+                };
+                set_color_map(script_map, text, video, 1);
                 set_color_map(font_map, pl_color_space_srgb, video, 1);
             }
             return;
