@@ -1433,7 +1433,11 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
         changed = 2;
     }
 #endif
-    mp_sub_packer_pack_ass(ctx->packer, &imgs, 1, changed, !converted, format, res);
+    // On HDR video, this would mean that text is HDR as well
+    bool video_color_space = !converted &&
+        !pl_color_transfer_is_hdr(ctx->video_params.color.transfer);
+    mp_sub_packer_pack_ass(ctx->packer, &imgs, 1, changed, video_color_space,
+                           format, res);
 
 done:
     // mangle_colors() modifies the color field, so copy the thing _before_.

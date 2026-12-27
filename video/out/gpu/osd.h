@@ -18,7 +18,7 @@ void mpgl_osd_resize(struct mpgl_osd *ctx, struct mp_osd_res res, int stereo_mod
 // Number of subparts from start which have to be drawn at once, as they use the
 // same color space. 0 if there are none left. video_color_space is set to
 // whether this is the one of the video.
-int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start, bool video_hdr,
+int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start,
                      bool *video_color_space);
 bool mpgl_osd_is_premultiplied(struct mpgl_osd *ctx, int index);
 bool mpgl_osd_draw_prepare(struct mpgl_osd *ctx, int index,

@@ -201,15 +201,13 @@ static void gen_osd_cb(void *pctx, struct sub_bitmaps *imgs)
            osd->num_subparts * sizeof(osd->subparts[0]));
 }
 
-static bool uses_video_color_space(const struct mpgl_osd_part *part, int n, bool video_hdr)
+static bool uses_video_color_space(const struct mpgl_osd_part *part, int n)
 {
-    // Text is never HDR, unless it's an image with its own flag
-    if (part->format == SUBBITMAP_LIBASS)
-        return part->video_color_space && !video_hdr;
-    return part->video_color_space || part->subparts[n].bgra.video_color_space;
+    return part->video_color_space ||
+           (part->format == SUBBITMAP_BGRA && part->subparts[n].bgra.video_color_space);
 }
 
-int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start, bool video_hdr,
+int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start,
                      bool *video_color_space)
 {
     mp_assert(index >= 0 && index < MAX_OSD_PARTS);
@@ -217,10 +215,10 @@ int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start, bool video_hdr,
     if (start >= part->num_subparts)
         return 0;
 
-    *video_color_space = uses_video_color_space(part, start, video_hdr);
+    *video_color_space = uses_video_color_space(part, start);
     int end = start + 1;
     while (end < part->num_subparts &&
-           uses_video_color_space(part, end, video_hdr) == *video_color_space)
+           uses_video_color_space(part, end) == *video_color_space)
         end++;
     return end - start;
 }

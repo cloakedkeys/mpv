@@ -3156,12 +3156,11 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
 
     timer_pool_start(p->osd_timer);
     const struct pl_color_space *video = &p->image_params.color;
-    bool video_hdr = pl_color_space_is_hdr(video);
     for (int n = 0; n < MAX_OSD_PARTS; n++) {
         bool video_colors;
         int count;
         for (int start = 0;
-             (count = mpgl_osd_get_run(p->osd, n, start, video_hdr, &video_colors));
+             (count = mpgl_osd_get_run(p->osd, n, start, &video_colors));
              start += count)
         {
             // (This returns false if this part is empty with nothing to draw.)
