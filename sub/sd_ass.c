@@ -1125,6 +1125,8 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
     bool video_known = video.primaries && video.transfer;
     bool video_hdr = pl_color_transfer_is_hdr(video.transfer);
     bool regions = ctx->compositor_format == SUBBITMAP_REGIONS;
+    // Whether the VO can convert HDR typesetting like the video
+    bool hdr_typesetting = regions || (ctx->video_colors && video_hdr);
     struct pl_color_space script = get_script_color(track);
     // The gain is only needed between SDR and HDR
     float white = script.hdr.max_luma ? script.hdr.max_luma / PL_COLOR_SDR_WHITE : 1;
@@ -1155,7 +1157,7 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
         // There is no old VSFilter to be compatible with without the header
         if (video_hdr && track->YCbCrMatrix != YCBCR_DEFAULT)
             c->roles[role].mangle = get_mangle_matrices(sd, &c->matrices);
-        if (regions && video_known) {
+        if (hdr_typesetting && video_known) {
             if (video_hdr) {
                 set_color_map(script_map, script, video, 1);
             } else {
@@ -1339,6 +1341,8 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
             .region_deep = deep,
 #endif
             .region_scaled = scaled && r->role == ASS_ROLE_TYPESETTING,
+            .bgra.video_color_space = format == SUBBITMAP_BGRA &&
+                ctx->colors.regions[r->role].mode == SUB_COLOR_VIDEO,
         });
     }
     imgs.parts = ctx->regions;

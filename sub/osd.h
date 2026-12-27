@@ -282,7 +282,8 @@ enum mp_osd_draw_flags {
     OSD_DRAW_BLEND_SIGNS = (1 << 3),
     // The VO supports sub_bitmap.region_scaled.
     OSD_DRAW_SCALE_SIGNS = (1 << 4),
-    // The VO supports sub_bitmaps.video_color_space for text in SUBBITMAP_BGRA.
+    // The VO supports sub_bitmaps.video_color_space and bgra.video_color_space for
+    // text in SUBBITMAP_BGRA. The latter is used for HDR typesetting.
     OSD_DRAW_VIDEO_COLORS = (1 << 5),
 };
 
