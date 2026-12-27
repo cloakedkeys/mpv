@@ -17,6 +17,7 @@ void mpgl_osd_generate(struct mpgl_osd *ctx, struct mp_osd_res res, double pts,
 void mpgl_osd_resize(struct mpgl_osd *ctx, struct mp_osd_res res, int stereo_mode);
 // Whether the part uses the color space of the video, if that is SDR.
 bool mpgl_osd_is_video_color_space(struct mpgl_osd *ctx, int index);
+bool mpgl_osd_is_premultiplied(struct mpgl_osd *ctx, int index);
 bool mpgl_osd_draw_prepare(struct mpgl_osd *ctx, int index,
                            struct gl_shader_cache *sc);
 void mpgl_osd_draw_finish(struct mpgl_osd *ctx, int index,

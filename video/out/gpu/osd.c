@@ -207,6 +207,12 @@ bool mpgl_osd_is_video_color_space(struct mpgl_osd *ctx, int index)
     return ctx->parts[index]->video_color_space;
 }
 
+bool mpgl_osd_is_premultiplied(struct mpgl_osd *ctx, int index)
+{
+    mp_assert(index >= 0 && index < MAX_OSD_PARTS);
+    return ctx->parts[index]->format == SUBBITMAP_BGRA;
+}
+
 bool mpgl_osd_draw_prepare(struct mpgl_osd *ctx, int index,
                            struct gl_shader_cache *sc)
 {

@@ -3157,8 +3157,14 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
             if (mpgl_osd_is_video_color_space(p->osd, n) && video->primaries &&
                 video->transfer && !pl_color_space_is_hdr(video))
                 src = *video;
+            // Transparent pixels would get wrong colors otherwise
+            bool premultiplied = mpgl_osd_is_premultiplied(p->osd, n);
+            if (premultiplied)
+                GLSL(if (color.a > 0.0) color.rgb /= color.a;)
             pass_colormanage(p, src, MP_CSP_LIGHT_DISPLAY,
                              &fbo->color_space, frame_flags, true);
+            if (premultiplied)
+                GLSL(if (color.a > 0.0) color.rgb *= color.a;)
         }
         mpgl_osd_draw_finish(p->osd, n, p->sc, fbo);
     }
