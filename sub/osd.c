@@ -348,16 +348,14 @@ static struct sub_bitmaps *render_object(struct osd_state *osd,
 
     check_obj_resize(osd, osdres, obj);
 
-    if (obj->is_sub && obj->sub) {
-        sub_control(obj->sub, SD_CTRL_SET_DRAW_FLAGS, &draw_flags);
-    }
-
     if (obj->type == OSDTYPE_SUB) {
         if (obj->sub && sub_is_primary_visible(obj->sub))
-            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format, video_pts);
+            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format,
+                                  draw_flags, video_pts);
     } else if (obj->type == OSDTYPE_SUB2) {
         if (obj->sub && sub_is_secondary_visible(obj->sub))
-            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format, video_pts);
+            res = sub_get_bitmaps(obj->sub, obj->vo_res, sub_format,
+                                  draw_flags, video_pts);
     } else if (obj->type == OSDTYPE_EXTERNAL2 ||
                obj->type == OSDTYPE_DISC_MENU) {
         if (obj->image_overlay && obj->image_overlay->format) {

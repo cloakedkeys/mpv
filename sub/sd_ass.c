@@ -97,9 +97,7 @@ struct sd_ass_priv {
     uint64_t compositor_id;
     bool colors_configured;
     bool has_emoji;
-    bool blend_signs;       // see OSD_DRAW_BLEND_SIGNS
-    bool scale_signs;       // see OSD_DRAW_SCALE_SIGNS
-    bool video_colors;      // see OSD_DRAW_VIDEO_COLORS
+    int draw_flags;         // OSD_DRAW_* of the current get_bitmaps() call
     struct compositor_colors colors;
     struct sub_bitmap *regions;
 #endif
@@ -1126,7 +1124,7 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
     bool video_hdr = pl_color_transfer_is_hdr(video.transfer);
     bool regions = ctx->compositor_format == SUBBITMAP_REGIONS;
     // Whether the VO can convert HDR typesetting like the video
-    bool hdr_typesetting = regions || (ctx->video_colors && video_hdr);
+    bool hdr_typesetting = regions || ((ctx->draw_flags & OSD_DRAW_VIDEO_COLORS) && video_hdr);
     struct pl_color_space script = get_script_color(track);
     // The gain is only needed between SDR and HDR
     float white = script.hdr.max_luma ? script.hdr.max_luma / PL_COLOR_SDR_WHITE : 1;
@@ -1198,9 +1196,9 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
             region->space = script;
             set_color_map(font_map, pl_color_space_srgb, script, 1);
         }
-    } else if ((regions || ctx->video_colors) && video_known) {
+    } else if ((regions || (ctx->draw_flags & OSD_DRAW_VIDEO_COLORS)) && video_known) {
         set_color_map(font_map, pl_color_space_srgb, video, 1);
-        if (regions && role == ASS_ROLE_TYPESETTING && ctx->blend_signs)
+        if (regions && role == ASS_ROLE_TYPESETTING && (ctx->draw_flags & OSD_DRAW_BLEND_SIGNS))
             region->mode = SUB_COLOR_VIDEO;
     }
 }
@@ -1244,8 +1242,8 @@ static bool set_signs_res(struct sd *sd, bool enable, struct sub_region_res *res
     if (params->rotate % 180 == 90)
         MPSWAP(int, w, h);
     int dst_w = dim->w - dim->ml - dim->mr, dst_h = dim->h - dim->mt - dim->mb;
-    if (enable && sd->opts->ass_signs_res && ctx->scale_signs && w > 0 && h > 0 &&
-        dst_w > 0 && dst_h > 0 && (w != dst_w || h != dst_h) &&
+    if (enable && sd->opts->ass_signs_res && (ctx->draw_flags & OSD_DRAW_SCALE_SIGNS) &&
+        w > 0 && h > 0 && dst_w > 0 && dst_h > 0 && (w != dst_w || h != dst_h) &&
         !ass_compositor_set_role_size(ctx->compositor, ASS_ROLE_TYPESETTING, w, h))
     {
         *res = (struct sub_region_res){
@@ -1274,7 +1272,8 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
     // 8 bits aren't enough for blending with PQ, or before converting colors
     bool deep = format == SUBBITMAP_REGIONS && video_color_space &&
                 has_video_typesetting(ctx, track) &&
-                (ctx->blend_signs || pl_color_transfer_is_hdr(ctx->video_params.color.transfer));
+                ((ctx->draw_flags & OSD_DRAW_BLEND_SIGNS) ||
+                 pl_color_transfer_is_hdr(ctx->video_params.color.transfer));
     if (ctx->compositor && ctx->compositor_deep != deep)
         destroy_compositor(ctx);
     if (!ctx->compositor) {
@@ -1322,7 +1321,8 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         // Otherwise, VOs expect that text in SUBBITMAP_BGRA is sRGB.
         .video_color_space = video_color_space &&
                              (format == SUBBITMAP_REGIONS ||
-                              (ctx->video_colors && matches_sdr_video(ctx, track))),
+                              ((ctx->draw_flags & OSD_DRAW_VIDEO_COLORS) &&
+                               matches_sdr_video(ctx, track))),
         .region_colors = { ctx->colors.regions[0], ctx->colors.regions[1] },
         .region_res = region_res,
     };
@@ -1367,7 +1367,7 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
 #endif
 
 static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
-                                       int format, double pts)
+                                       int format, int draw_flags, double pts)
 {
     struct sd_ass_priv *ctx = sd->priv;
     struct mp_subtitle_opts *opts = sd->opts;
@@ -1378,6 +1378,12 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res dim,
     ASS_Track *track = no_ass ? ctx->shadow_track : ctx->ass_track;
     ASS_Renderer *renderer = ctx->ass_renderer;
     struct sub_bitmaps *res = &(struct sub_bitmaps){0};
+
+#if HAVE_ASS_COMPOSITOR
+    if ((ctx->draw_flags ^ draw_flags) & (OSD_DRAW_BLEND_SIGNS | OSD_DRAW_VIDEO_COLORS))
+        ctx->colors_configured = false;
+    ctx->draw_flags = draw_flags;
+#endif
 
     // Always update the osd_res
     struct mp_osd_res old_osd = ctx->osd;
@@ -1736,15 +1742,6 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         if (!ctx->is_converted && use_compositor(sd, ctx->ass_track, false) &&
             has_video_typesetting(ctx, ctx->ass_track))
             *(bool *)arg = true;
-        return CONTROL_OK;
-    case SD_CTRL_SET_DRAW_FLAGS:
-        // This also changes region_deep, so colors are configured again
-        ctx->blend_signs = *(int *)arg & OSD_DRAW_BLEND_SIGNS;
-        ctx->scale_signs = *(int *)arg & OSD_DRAW_SCALE_SIGNS;
-        if (ctx->video_colors != !!(*(int *)arg & OSD_DRAW_VIDEO_COLORS)) {
-            ctx->video_colors = !ctx->video_colors;
-            ctx->colors_configured = false;
-        }
         return CONTROL_OK;
 #endif
 #if HAVE_ASS_GROUPS

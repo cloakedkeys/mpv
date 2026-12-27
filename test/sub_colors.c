@@ -94,10 +94,10 @@ static void set_video(struct dec_sub *sub, enum pl_color_transfer transfer)
     sub_control(sub, SD_CTRL_SET_VIDEO_PARAMS, &params);
 }
 
-static struct sub_bitmaps *render(struct dec_sub *sub, int format)
+static struct sub_bitmaps *render(struct dec_sub *sub, int format, int draw_flags)
 {
     struct mp_osd_res res = {.w = 640, .h = 360, .display_par = 1};
-    struct sub_bitmaps *imgs = sub_get_bitmaps(sub, res, format, 1);
+    struct sub_bitmaps *imgs = sub_get_bitmaps(sub, res, format, draw_flags, 1);
     mp_require(imgs && imgs->num_parts > 0);
     mp_require(imgs->format == format);
     return imgs;
@@ -105,7 +105,7 @@ static struct sub_bitmaps *render(struct dec_sub *sub, int format)
 
 static void check_plain(struct dec_sub *sub, int format, bool expected)
 {
-    struct sub_bitmaps *imgs = render(sub, format);
+    struct sub_bitmaps *imgs = render(sub, format, 0);
     mp_require(imgs->video_color_space == expected);
     for (int n = 0; format == SUBBITMAP_BGRA && n < imgs->num_parts; n++)
         mp_require(!imgs->parts[n].bgra.video_color_space);
@@ -162,9 +162,8 @@ int main(void)
     set_video(sub, PL_COLOR_TRC_PQ);
     for (int n = 0; n < 4; n++) {
         bool supported = n & 1;
-        int flags = supported ? OSD_DRAW_VIDEO_COLORS : 0;
-        sub_control(sub, SD_CTRL_SET_DRAW_FLAGS, &flags);
-        struct sub_bitmaps *imgs = render(sub, SUBBITMAP_BGRA);
+        struct sub_bitmaps *imgs = render(sub, SUBBITMAP_BGRA,
+                                          supported ? OSD_DRAW_VIDEO_COLORS : 0);
         mp_require(imgs->num_parts == 2);
         mp_require(!imgs->video_color_space);
         for (int i = 0; i < 2; i++) {
