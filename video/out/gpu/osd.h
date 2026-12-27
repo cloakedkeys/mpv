@@ -21,6 +21,9 @@ void mpgl_osd_resize(struct mpgl_osd *ctx, struct mp_osd_res res, int stereo_mod
 int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start,
                      bool *video_color_space);
 bool mpgl_osd_is_premultiplied(struct mpgl_osd *ctx, int index);
+// Whether these are image subtitles in the color space of the video. For SDR video,
+// this can also be text.
+bool mpgl_osd_is_image_sub(struct mpgl_osd *ctx, int index);
 bool mpgl_osd_draw_prepare(struct mpgl_osd *ctx, int index,
                            struct gl_shader_cache *sc);
 // Draws count subparts from start, see mpgl_osd_get_run().

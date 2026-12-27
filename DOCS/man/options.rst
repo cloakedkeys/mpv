@@ -2964,6 +2964,8 @@ Subtitles
     ``video-dynamic`` uses only per-scene video metadata,
     ``video-static`` uses only static video metadata, (``--vo=gpu-next`` only)
 
+    ``--vo=gpu`` always limits them to 1000 cd/m².
+
     This also affects image subtitle brightness in HDR tone mapping with
     ``--blend-subtitles=<yes|video>``.
 

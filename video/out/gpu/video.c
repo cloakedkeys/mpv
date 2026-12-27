@@ -3166,6 +3166,19 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
             // (This returns false if this part is empty with nothing to draw.)
             if (!mpgl_osd_draw_prepare(p->osd, n, p->sc))
                 break;
+            // Many PGS subtitles were made for SDR, and white would be as bright
+            // as possible. Limit them to a common peak of HDR video. For HLG, this
+            // is the nominal peak anyway.
+            bool limit = video->transfer == PL_COLOR_TRC_PQ &&
+                         mpgl_osd_is_image_sub(p->osd, n);
+            // Transparent pixels would get wrong colors otherwise
+            bool unpremultiply = (cms || limit) && mpgl_osd_is_premultiplied(p->osd, n);
+            if (unpremultiply)
+                GLSL(if (color.a > 0.0) color.rgb /= color.a;)
+            if (limit) {
+                GLSLF("color.rgb = min(color.rgb, vec3(%f));\n",
+                      pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, 1000));
+            }
             // When subtitles need to be color managed, treat those made for the
             // video like the video, so that their colors match. Assume that
             // everything else is in sRGB (for lack of anything saner to do)
@@ -3176,15 +3189,11 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
                     src = *video;
                     light = p->image_params.light;
                 }
-                // Transparent pixels would get wrong colors otherwise
-                bool premultiplied = mpgl_osd_is_premultiplied(p->osd, n);
-                if (premultiplied)
-                    GLSL(if (color.a > 0.0) color.rgb /= color.a;)
                 pass_colormanage(p, src, light, &fbo->color_space, frame_flags, true);
-                // Black isn't always 0 afterwards, but has to be if it's transparent
-                if (premultiplied)
-                    GLSL(color.rgb = color.a > 0.0 ? color.rgb * color.a : vec3(0.0);)
             }
+            // Black isn't always 0 afterwards, but has to be if it's transparent
+            if (unpremultiply)
+                GLSL(color.rgb = color.a > 0.0 ? color.rgb * color.a : vec3(0.0);)
             mpgl_osd_draw_finish(p->osd, n, start, count, p->sc, fbo);
         }
     }
