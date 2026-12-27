@@ -2939,7 +2939,7 @@ static void pass_colormanage(struct gl_video *p, struct pl_color_space src,
             pass_describe(p, "detect HDR peak");
             pass_is_compute(p, 8, 8, true); // 8x8 is good for performance
         }
-        gl_sc_ssbo(p->sc, "PeakDetect", p->hdr_peak_ssbo,
+        gl_sc_ssbo(p->sc, "PeakDetect", p->hdr_peak_ssbo, osd,
             "vec2 average;"
             "int frame_sum;"
             "uint frame_max;"

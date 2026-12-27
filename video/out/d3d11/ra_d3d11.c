@@ -1388,6 +1388,11 @@ static bool compile_glsl(struct ra *ra, enum glsl_shader type,
         SPVC_COMPILER_OPTION_HLSL_SHADER_MODEL, sc_shader_model);
     if (sc_res != SPVC_SUCCESS)
         goto done;
+    // Otherwise, readonly buffers would use the registers of textures
+    sc_res = spvc_compiler_options_set_bool(sc_opts,
+        SPVC_COMPILER_OPTION_HLSL_FORCE_STORAGE_BUFFER_AS_UAV, SPVC_TRUE);
+    if (sc_res != SPVC_SUCCESS)
+        goto done;
     if (type == GLSL_SHADER_VERTEX) {
         // FLIP_VERTEX_Y is only valid for vertex shaders
         sc_res = spvc_compiler_options_set_bool(sc_opts,
