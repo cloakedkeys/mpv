@@ -26,8 +26,8 @@ struct mp_rect sub_region_bounds(const struct sub_bitmaps *s, const struct sub_b
 //  - The parts outside of the video are only drawn afterwards.
 //  - Parts with region_scaled still have it if they are drawn as a whole. What is
 //    drawn again on top of others is already scaled.
-// Has to be used with 16-bit parts only. New or changed parts get unique ids
-// based on *last_id, with the highest bit set. Pixels of all others still
-// belong to in.
+// Parts using SUB_COLOR_VIDEO need region_deep. New or changed parts have it too,
+// and get unique ids based on *last_id, with the highest bit set. Pixels of all
+// others still belong to in.
 struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *in,
                                     struct mp_rect video, uint64_t *last_id);

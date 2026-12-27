@@ -188,7 +188,7 @@ struct mppl_video {
     pl_renderer rr;
     pl_queue queue;
     pl_fmt osd_fmt[SUBBITMAP_COUNT];
-    pl_fmt deep_region_fmt; // see sub_bitmaps.deep_regions
+    pl_fmt deep_region_fmt; // see sub_bitmap.region_deep
     bool sub_formats[SUBBITMAP_COUNT];
     pl_tex *sub_tex;
     int num_sub_tex;
@@ -533,7 +533,7 @@ static struct region_tex *get_region(struct mppl_video *p,
                                      const struct sub_bitmaps *item,
                                      const struct sub_bitmap *b)
 {
-    pl_fmt fmt = item->deep_regions ? p->deep_region_fmt : p->osd_fmt[SUBBITMAP_REGIONS];
+    pl_fmt fmt = b->region_deep ? p->deep_region_fmt : p->osd_fmt[SUBBITMAP_REGIONS];
     struct region_tex *region = NULL;
     for (int n = 0; n < p->num_region_tex; n++) {
         struct region_tex *cur = p->region_tex[n];

@@ -1272,6 +1272,14 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
                                              deep ? ASS_PIXFMT_RGBA16 : ASS_PIXFMT_BGRA8);
         if (!ctx->compositor)
             return NULL;
+#if HAVE_ASS_ROLE_FORMAT
+        // Dialogue doesn't need more than in SDR scripts. As it has the resolution
+        // of the screen, this halves what has to be uploaded for it.
+        if (deep) {
+            ass_compositor_set_role_format(ctx->compositor, ASS_ROLE_DIALOGUE,
+                                           ASS_PIXFMT_BGRA8);
+        }
+#endif
         ctx->compositor_deep = deep;
         ctx->compositor_format = SUBBITMAP_EMPTY;
         ctx->compositor_id = atomic_fetch_add(&last_id, 1) + 1;
@@ -1302,7 +1310,6 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         .id_space = ctx->compositor_id,
         // Other VOs don't expect SUBBITMAP_BGRA to be text in this color space.
         .video_color_space = video_color_space && format == SUBBITMAP_REGIONS,
-        .deep_regions = deep,
         .region_colors = { ctx->colors.regions[0], ctx->colors.regions[1] },
         .region_res = region_res,
     };
@@ -1315,6 +1322,11 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
             .dw = r->w, .dh = r->h,
             .id = r->id,
             .region_color = r->role,
+#if HAVE_ASS_ROLE_FORMAT
+            .region_deep = r->format == ASS_PIXFMT_RGBA16,
+#else
+            .region_deep = deep,
+#endif
             .region_scaled = scaled && r->role == ASS_ROLE_TYPESETTING,
         });
     }
@@ -1707,7 +1719,7 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
             *(bool *)arg = true;
         return CONTROL_OK;
     case SD_CTRL_SET_DRAW_FLAGS:
-        // This also changes deep_regions, so colors are configured again
+        // This also changes region_deep, so colors are configured again
         ctx->blend_signs = *(int *)arg & OSD_DRAW_BLEND_SIGNS;
         ctx->scale_signs = *(int *)arg & OSD_DRAW_SCALE_SIGNS;
         return CONTROL_OK;

@@ -58,6 +58,7 @@ struct sub_bitmap {
     // sub_bitmaps.id_space have equal sizes and pixels. Never 0.
     uint64_t id;
     int region_color; // index in sub_bitmaps.region_colors
+    bool region_deep; // 16-bit RGBA instead of 8-bit BGRA
     // x, y, w and h are relative to sub_bitmaps.region_res instead of the screen,
     // see sub_region_rect(). dw and dh aren't used.
     bool region_scaled;
@@ -119,9 +120,7 @@ struct sub_bitmaps {
 
     uint64_t id_space; // see sub_bitmap.id
 
-    // SUBBITMAP_REGIONS only: 16-bit RGBA instead of 8-bit BGRA, and the color
-    // spaces selected by sub_bitmap.region_color
-    bool deep_regions;
+    // SUBBITMAP_REGIONS only: color spaces selected by sub_bitmap.region_color
     struct sub_region_color region_colors[2];
     // For parts with region_scaled: their position 0 on the screen, and how large
     // one of their pixels is there. They have to be scaled with a bilinear filter.
@@ -279,7 +278,7 @@ enum mp_osd_draw_flags {
     OSD_DRAW_SUB_ONLY   = (1 << 1),
     OSD_DRAW_OSD_ONLY   = (1 << 2),
     // The VO blends typesetting with the video before converting colors. Use
-    // SUB_COLOR_VIDEO and deep_regions for it on SDR video too.
+    // SUB_COLOR_VIDEO and region_deep for it on SDR video too.
     OSD_DRAW_BLEND_SIGNS = (1 << 3),
     // The VO supports sub_bitmap.region_scaled.
     OSD_DRAW_SCALE_SIGNS = (1 << 4),

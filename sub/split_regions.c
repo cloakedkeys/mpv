@@ -30,10 +30,18 @@ static struct mp_rect part_rect(const struct sub_bitmap *b)
     return (struct mp_rect){b->x, b->y, b->x + b->w, b->y + b->h};
 }
 
-static uint16_t *get_pixel(const struct sub_bitmap *b, int x, int y)
+// Four components of either 16 or 8 bits, see region_deep
+static void *get_pixel(const struct sub_bitmap *b, int x, int y)
 {
-    return (uint16_t *)((uint8_t *)b->bitmap + (ptrdiff_t)(y - b->y) * b->stride) +
-           4 * (x - b->x);
+    return (uint8_t *)b->bitmap + (ptrdiff_t)(y - b->y) * b->stride +
+           (ptrdiff_t)(x - b->x) * (b->region_deep ? 8 : 4);
+}
+
+static float get_alpha(const struct sub_bitmap *b, int x, int y)
+{
+    const void *pixel = get_pixel(b, x, y);
+    return b->region_deep ? ((const uint16_t *)pixel)[3] / 65535.0f
+                          : ((const uint8_t *)pixel)[3] / 255.0f;
 }
 
 static void add_outside(struct split_regions *s, const struct sub_bitmap *b,
@@ -53,9 +61,33 @@ static void add_outside(struct split_regions *s, const struct sub_bitmap *b,
 
 static void alloc_pixels(void *ta_parent, struct sub_bitmap *b, uint64_t *last_id)
 {
+    b->region_deep = true;
     b->stride = 8 * b->w;
     b->bitmap = talloc_zero_size(ta_parent, (size_t)b->stride * b->h);
     b->id = new_id(last_id);
+}
+
+// Always with 16 bits, as colors are going to be scaled
+static struct sub_bitmap copy_part(void *ta_parent, const struct sub_bitmap *b,
+                                   uint64_t *last_id)
+{
+    struct sub_bitmap copy = *b;
+    alloc_pixels(ta_parent, &copy, last_id);
+    for (int y = b->y; y < b->y + b->h; y++) {
+        uint16_t *dst = get_pixel(&copy, b->x, y);
+        const uint8_t *src = get_pixel(b, b->x, y);
+        if (b->region_deep) {
+            memcpy(dst, src, copy.stride);
+            continue;
+        }
+        for (int x = 0; x < b->w; x++, dst += 4, src += 4) {
+            dst[0] = 257 * src[2];
+            dst[1] = 257 * src[1];
+            dst[2] = 257 * src[0];
+            dst[3] = 257 * src[3];
+        }
+    }
+    return copy;
 }
 
 static void scale_pixel(uint16_t *dst, const uint16_t *src, float k)
@@ -90,7 +122,6 @@ static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
     }
 
     struct sub_bitmap patch = {0};
-    uint16_t **pixels = talloc_array(idx, uint16_t *, num_idx);
     float *weights = talloc_array(idx, float, num_idx);
     for (int y = bounds.y0; y < bounds.y1; y++) {
         for (int x = bounds.x0; x < bounds.x1; x++) {
@@ -105,8 +136,7 @@ static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
                 weights[i] = 0;
                 if (x < b->x || y < b->y || x >= b->x + b->w || y >= b->y + b->h)
                     continue;
-                pixels[i] = get_pixel(b, x, y);
-                float alpha = pixels[i][3] / 65535.0f;
+                float alpha = get_alpha(b, x, y);
                 weights[i] = alpha * below;
                 below *= 1 - alpha;
             }
@@ -132,19 +162,13 @@ static void cover_parts(struct split_regions *s, const struct sub_bitmap *sign,
                     continue;
                 struct sub_bitmap *b = &s->after[idx[i]];
                 if (!owned[idx[i]]) {
-                    struct sub_bitmap copy = *b;
-                    alloc_pixels(s, &copy, last_id);
-                    for (int row = 0; row < b->h; row++) {
-                        memcpy(get_pixel(&copy, b->x, b->y + row),
-                               get_pixel(b, b->x, b->y + row), copy.stride);
-                    }
-                    *b = copy;
+                    *b = copy_part(s, b, last_id);
                     owned[idx[i]] = true;
-                    pixels[i] = get_pixel(b, x, y);
                 }
-                float old = pixels[i][3] / 65535.0f;
+                uint16_t *pixel = get_pixel(b, x, y);
+                float old = pixel[3] / 65535.0f;
                 float new = below > 1e-6f ? MPMIN(weights[i] * factor / below, old) : 0;
-                scale_pixel(pixels[i], pixels[i], new / old);
+                scale_pixel(pixel, pixel, new / old);
                 below *= 1 - new;
             }
         }
@@ -254,6 +278,7 @@ struct split_regions *split_regions(void *ta_parent, const struct sub_bitmaps *i
             continue;
         }
 
+        mp_assert(b->region_deep);
         struct mp_rect all = part_rect(b);
         // Within the video: in pixels of the screen, and of the part
         struct mp_rect screen = b->region_scaled ? sub_region_bounds(in, b) : all;
