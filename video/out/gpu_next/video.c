@@ -928,8 +928,9 @@ static bool sign_layer_matches(const struct sign_layer *layer, const struct sub_
 }
 
 static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
-                              const struct sub_bitmaps *item)
+                              const struct sub_bitmaps *item, bool *transient)
 {
+    *transient = false;
     struct sign_blending *hs = &p->signs;
     struct sub_bitmaps before = *item;
     before.packed = layer->packed;
@@ -948,17 +949,30 @@ static bool render_sign_layer(struct mppl_video *p, struct sign_layer *layer,
             bounds = rc;
         }
     }
-    mp_rect_intersection(&bounds, &layer->video);
+    if (!mp_rect_intersection(&bounds, &layer->video)) {
+        layer->split->num_before = 0;
+        return true;
+    }
     layer->rc = (struct mp_rect) {
         floorf(bounds.x0 * layer->scale_x), floorf(bounds.y0 * layer->scale_y),
         ceilf(bounds.x1 * layer->scale_x), ceilf(bounds.y1 * layer->scale_y),
     };
+    int w = mp_rect_w(layer->rc), h = mp_rect_h(layer->rc);
+    if (w <= 0 || h <= 0) {
+        layer->split->num_before = 0;
+        return true;
+    }
+    int max_dim = p->gpu->limits.max_tex_2d_dim;
+    if (max_dim && (w > max_dim || h > max_dim)) {
+        *transient = true;
+        return false;
+    }
 
     if (!hs->rr)
         hs->rr = pl_renderer_create(p->pllog, p->gpu);
     bool ok = pl_tex_recreate(p->gpu, &layer->tex, pl_tex_params(
-        .w = mp_rect_w(layer->rc),
-        .h = mp_rect_h(layer->rc),
+        .w = w,
+        .h = h,
         .format = p->deep_region_fmt,
         .sampleable = true,
         .renderable = true,
@@ -1053,9 +1067,12 @@ static bool update_signs(struct mppl_video *p, struct sub_bitmaps *item,
         talloc_steal(ctx, mp_image_new_ref(item->packed));
         layer->split = split_regions(ctx, item, target->video, &hs->last_id);
         layer->packed = mp_image_new_custom_ref(NULL, ctx, talloc_free);
-        if (!render_sign_layer(p, layer, item)) {
-            MP_ERR(p, "Failed preparing signs, disabling.\n");
-            hs->failed = true;
+        bool transient;
+        if (!render_sign_layer(p, layer, item, &transient)) {
+            if (!transient) {
+                MP_ERR(p, "Failed preparing signs, disabling.\n");
+                hs->failed = true;
+            }
             clear_sign_layer(layer);
             unref_sign_layer(p, &layer);
             return false;
