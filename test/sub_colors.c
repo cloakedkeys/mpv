@@ -24,10 +24,12 @@
 #include "common/common.h"
 #include "demux/demux.h"
 #include "demux/stheader.h"
+#include "filters/f_output_chain.h"
 #include "player/core.h"
 #include "stream/stream.h"
 #include "sub/dec_sub.h"
 #include "sub/osd.h"
+#include "video/img_format.h"
 #include "video/mp_image.h"
 
 #define HEADER(extra) \
@@ -47,37 +49,48 @@
     "Dialogue: 0,0:00:00.00,0:00:10.00,D,,0,0,0,," role \
     "{\\pos(" x ",100)\\p1}m 0 0 l 100 0 100 100 0 100\n"
 
-static struct dec_sub *open_script(struct MPContext *mpctx, struct demuxer **demuxer,
-                                   char *script)
+static struct track *open_script(struct MPContext *mpctx, char *script)
 {
     char *url = talloc_asprintf(mpctx, "memory://%s", script);
     struct demuxer_params params = {
         .is_top_level = true,
         .stream_flags = STREAM_ORIGIN_DIRECT,
     };
-    *demuxer = demux_open_url(url, &params, NULL, mpctx->global);
-    mp_require(*demuxer && demux_get_num_stream(*demuxer) == 1);
-    struct sh_stream *sh = demux_get_stream(*demuxer, 0);
+    struct demuxer *demuxer = demux_open_url(url, &params, NULL, mpctx->global);
+    mp_require(demuxer && demux_get_num_stream(demuxer) == 1);
+    struct sh_stream *sh = demux_get_stream(demuxer, 0);
     // Use all lines right away instead of reading packets
     sh->codec->extradata = talloc_strdup(sh, script);
     sh->codec->extradata_size = strlen(script);
     struct track *track = talloc_zero(mpctx, struct track);
-    *track = (struct track){.type = STREAM_SUB, .stream = sh};
-    struct dec_sub *sub = sub_create(mpctx->global, track, NULL, 0);
-    mp_require(sub);
-    return sub;
+    *track = (struct track){.type = STREAM_SUB, .stream = sh, .demuxer = demuxer};
+    track->d_sub = sub_create(mpctx->global, track, NULL, 0);
+    mp_require(track->d_sub);
+    return track;
 }
 
-static void set_video(struct dec_sub *sub, enum pl_color_transfer transfer)
+static void close_script(struct track *track)
+{
+    sub_destroy(track->d_sub);
+    demux_free(track->demuxer);
+}
+
+static struct mp_image_params video_params(enum pl_color_transfer transfer)
 {
     bool hdr = pl_color_transfer_is_hdr(transfer);
-    struct mp_image_params params = {
+    return (struct mp_image_params){
+        .imgfmt = IMGFMT_420P,
         .w = 640, .h = 360, .p_w = 1, .p_h = 1,
         .color = {
             .primaries = hdr ? PL_COLOR_PRIM_BT_2020 : PL_COLOR_PRIM_BT_709,
             .transfer = transfer,
         },
     };
+}
+
+static void set_video(struct dec_sub *sub, enum pl_color_transfer transfer)
+{
+    struct mp_image_params params = video_params(transfer);
     sub_control(sub, SD_CTRL_SET_VIDEO_PARAMS, &params);
 }
 
@@ -108,8 +121,8 @@ int main(void)
     // Scripts without headers match SDR video, but are never HDR. This has to be
     // the same for both formats, as --force-rgba-osd-rendering switches between
     // them. The video can also change while the subtitle doesn't.
-    struct demuxer *demuxer;
-    struct dec_sub *sub = open_script(mpctx, &demuxer, HEADER("") EVENT("", "10"));
+    struct track *track = open_script(mpctx, HEADER("") EVENT("", "10"));
+    struct dec_sub *sub = track->d_sub;
     for (int n = 0; n < 2; n++) {
         for (int format = SUBBITMAP_LIBASS; format <= SUBBITMAP_BGRA; format++) {
             set_video(sub, PL_COLOR_TRC_BT_1886);
@@ -120,14 +133,32 @@ int main(void)
             check_plain(sub, format, false);
         }
     }
-    sub_destroy(sub);
-    demux_free(demuxer);
+
+    // Filters can convert the video, and subtitles are drawn on the result
+    struct mp_output_chain filter = {0};
+    struct vo_chain chain = {.filter = &filter};
+    mpctx->vo_chain = &chain;
+    mpctx->current_track[0][STREAM_SUB] = track;
+    for (int n = 0; n < 4; n++) {
+        bool hdr = n & 1, unknown = n & 2;
+        enum pl_color_transfer sdr = PL_COLOR_TRC_BT_1886, pq = PL_COLOR_TRC_PQ;
+        // Without any output yet, assume that it's the same as the input
+        filter.input_params = video_params(hdr == unknown ? pq : sdr);
+        filter.output_params = unknown ? (struct mp_image_params){0}
+                                       : video_params(hdr ? pq : sdr);
+        update_subtitles(mpctx, 1);
+        check_plain(sub, SUBBITMAP_LIBASS, !hdr);
+        check_plain(sub, SUBBITMAP_BGRA, !hdr);
+    }
+    mpctx->current_track[0][STREAM_SUB] = NULL;
+    mpctx->vo_chain = NULL;
+    close_script(track);
 
 #if HAVE_ASS_COMPOSITOR
     // In HDR scripts, only signs are HDR, and only if the VO supports it
-    sub = open_script(mpctx, &demuxer,
-                      HEADER("Transfer Function: PQ\nColor Primaries: BT.2020\n")
-                      EVENT("{ts}", "10") EVENT("{dialogue}", "400"));
+    track = open_script(mpctx, HEADER("Transfer Function: PQ\nColor Primaries: BT.2020\n")
+                               EVENT("{ts}", "10") EVENT("{dialogue}", "400"));
+    sub = track->d_sub;
     set_video(sub, PL_COLOR_TRC_PQ);
     for (int n = 0; n < 4; n++) {
         bool supported = n & 1;
@@ -142,8 +173,7 @@ int main(void)
         }
         talloc_free(imgs);
     }
-    sub_destroy(sub);
-    demux_free(demuxer);
+    close_script(track);
 #endif
 
     mp_destroy(mpctx);
