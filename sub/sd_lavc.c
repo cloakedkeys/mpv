@@ -508,9 +508,10 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res d,
     res->packed_w = current->bound_w;
     res->packed_h = current->bound_h;
     res->format = SUBBITMAP_BGRA;
-    // DVD subtitles are always SDR. All others use the color space of the video.
+    // Only PGS can be HDR. The palettes of all others are always SDR. DVB also has
+    // some for HDR, but libavcodec doesn't support them.
     res->video_color_space =
-        priv->avctx->codec_id != AV_CODEC_ID_DVD_SUBTITLE ||
+        priv->avctx->codec_id == AV_CODEC_ID_HDMV_PGS_SUBTITLE ||
         !pl_color_transfer_is_hdr(priv->video_params.color.transfer);
 
     double video_par = 0;
