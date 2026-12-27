@@ -31,20 +31,47 @@ static void draw(double dst[3], const uint16_t *src, bool mapped)
     }
 }
 
+// The result is only valid until the next call.
 static const uint16_t *lookup(const struct sub_bitmap *b, int x, int y)
 {
     if (x < b->x || y < b->y || x >= b->x + b->w || y >= b->y + b->h)
         return NULL;
-    return (uint16_t *)((uint8_t *)b->bitmap + (y - b->y) * b->stride) + 4 * (x - b->x);
+    const uint8_t *row = (uint8_t *)b->bitmap + (y - b->y) * b->stride;
+    if (b->region_deep)
+        return (const uint16_t *)row + 4 * (x - b->x);
+    static uint16_t pixel[4];
+    static const int order[4] = {2, 1, 0, 3}; // BGRA
+    for (int n = 0; n < 4; n++)
+        pixel[n] = row[4 * (x - b->x) + order[n]] * 257;
+    return pixel;
+}
+
+// Dialogue can have 8 bits, with its own rounding.
+static void convert_to_8bit(void *ta_parent, struct sub_bitmap *b)
+{
+    int stride = 4 * (b->w + rnd(3));
+    uint8_t *pixels = talloc_zero_size(ta_parent, stride * b->h);
+    for (int y = 0; y < b->h; y++) {
+        for (int x = 0; x < b->w; x++) {
+            const uint16_t *src = lookup(b, b->x + x, b->y + y);
+            uint8_t *dst = pixels + y * stride + 4 * x;
+            dst[0] = (src[2] + 128) / 257;
+            dst[1] = (src[1] + 128) / 257;
+            dst[2] = (src[0] + 128) / 257;
+            dst[3] = (src[3] + 128) / 257;
+        }
+    }
+    b->bitmap = pixels;
+    b->stride = stride;
+    b->region_deep = false;
 }
 
 // Without tone mapping, the result has to be the same as when drawing in order.
-static double test_random(void)
+static double test_random(int *num_kept, int *num_converted)
 {
     static const int alphas[] = {0, 65535, 65535, 32768, 50000, 700, 65000};
     void *ctx = talloc_new(NULL);
     struct sub_bitmaps in = {
-        .deep_regions = true,
         .num_parts = 1 + rnd(MAX_PARTS),
         .region_colors[1].mode = SUB_COLOR_VIDEO,
     };
@@ -57,6 +84,7 @@ static double test_random(void)
         b->h = b->dh = 1 + rnd(H - b->y);
         b->id = n + 1;
         b->region_color = rnd(2);
+        b->region_deep = true;
         b->stride = 8 * (b->w + rnd(3));
         uint16_t *pixels = talloc_zero_size(ctx, b->stride * b->h);
         b->bitmap = pixels;
@@ -66,6 +94,8 @@ static double test_random(void)
                 pixels[4 * i + k] = alpha * (rnd(1001) / 1000.0);
             pixels[4 * i + 3] = alpha;
         }
+        if (!b->region_color && rnd(3))
+            convert_to_8bit(ctx, b);
     }
 
     struct mp_rect video = {5, 6, W - 7, H - 4};
@@ -74,9 +104,16 @@ static double test_random(void)
     for (int i = 0; i < s->num_after; i++) {
         struct sub_bitmap *a = &s->after[i];
         for (int n = 0; n < in.num_parts; n++) {
-            if (in.parts[n].id == a->id)
-                assert_true(in.parts[n].bitmap == a->bitmap && in.parts[n].w == a->w);
+            if (in.parts[n].id != a->id)
+                continue;
+            assert_true(in.parts[n].bitmap == a->bitmap && in.parts[n].w == a->w &&
+                        in.parts[n].region_deep == a->region_deep);
+            *num_kept += !a->region_deep;
         }
+        // Signs, and everything that was changed
+        bool changed = a->id >> 63;
+        assert_true(a->region_deep || (!changed && !a->region_color));
+        *num_converted += changed && !a->region_color;
         for (int y = a->y; y < a->y + a->h; y++) {
             for (int x = a->x; x < a->x + a->w; x++) {
                 const uint16_t *px = lookup(a, x, y);
@@ -155,7 +192,6 @@ static double test_scaled(int *covered)
     mp_rect_intersection(&video, &(struct mp_rect){0, 0, W, H});
     void *ctx = talloc_new(NULL);
     struct sub_bitmaps in = {
-        .deep_regions = true,
         .num_parts = 2 + rnd(MAX_PARTS - 1),
         .region_colors[1].mode = SUB_COLOR_VIDEO,
         .region_res = {full.x0, full.y0, mp_rect_w(full) / (float)vw, mp_rect_h(full) / (float)vh},
@@ -172,6 +208,7 @@ static double test_scaled(int *covered)
         b->y = sign ? rnd(h + 8) - 4 - b->h / 2 : rnd(h - b->h + 1);
         b->id = n + 1;
         b->region_color = b->region_scaled = sign;
+        b->region_deep = true;
         b->stride = 8 * (b->w + rnd(3));
         uint16_t *pixels = talloc_zero_size(ctx, b->stride * b->h);
         b->bitmap = pixels;
@@ -181,6 +218,8 @@ static double test_scaled(int *covered)
                 pixels[4 * i + k] = alpha * (rnd(1001) / 1000.0);
             pixels[4 * i + 3] = alpha;
         }
+        if (!b->region_color && rnd(3))
+            convert_to_8bit(ctx, b);
     }
 
     uint64_t last_id = 0;
@@ -235,11 +274,10 @@ static void check_edges(int size, int pos, int dst_size)
         b->w = b->h = b->dw = b->dh = 2;
         b->stride = 16;
         b->bitmap = pixels;
-        b->region_color = b->region_scaled = 1;
+        b->region_color = b->region_scaled = b->region_deep = 1;
         b->id = n + 1;
     }
     struct sub_bitmaps in = {
-        .deep_regions = true,
         .num_parts = 8,
         .parts = parts,
         .region_colors[1].mode = SUB_COLOR_VIDEO,
@@ -274,7 +312,7 @@ static void test_edges(void)
 
 // A sign covering dialogue, for all combinations of alpha. All colors of
 // typesetting have to be changed by tone mapping, but not those of dialogue.
-static double test_tone_mapping(void)
+static double test_tone_mapping(bool deep)
 {
     enum { SIZE = 256 };
     static uint16_t sign[SIZE * SIZE][4], dialogue[SIZE * SIZE][4];
@@ -289,9 +327,13 @@ static double test_tone_mapping(void)
         }
     }
     struct sub_bitmap parts[2] = {
-        {.id = 1, .w = SIZE, .h = SIZE, .stride = 8 * SIZE, .bitmap = dialogue},
-        {.id = 2, .w = SIZE, .h = SIZE, .stride = 8 * SIZE, .bitmap = sign, .region_color = 1},
+        {.id = 1, .w = SIZE, .h = SIZE, .stride = 8 * SIZE, .bitmap = dialogue, .region_deep = true},
+        {.id = 2, .w = SIZE, .h = SIZE, .stride = 8 * SIZE, .bitmap = sign, .region_deep = true,
+         .region_color = 1},
     };
+    void *ctx = talloc_new(NULL);
+    if (!deep)
+        convert_to_8bit(ctx, &parts[0]);
     struct sub_bitmaps in = {
         .num_parts = 2,
         .parts = parts,
@@ -316,16 +358,18 @@ static double test_tone_mapping(void)
         }
     }
     talloc_free(s);
+    talloc_free(ctx);
     return error;
 }
 
 int main(void)
 {
     double error = 0;
+    int num_kept = 0, num_converted = 0;
     for (int n = 0; n < 1000; n++)
-        error = MPMAX(error, test_random());
-    printf("largest error: %g\n", error);
-    assert_true(error < 1e-3);
+        error = MPMAX(error, test_random(&num_kept, &num_converted));
+    printf("largest error: %g, %d parts with 8 bits kept, %d changed\n", error, num_kept, num_converted);
+    assert_true(error < 1e-3 && num_kept > 500 && num_converted > 500);
     error = 0;
     int covered = 0;
     for (int n = 0; n < 1000; n++)
@@ -333,8 +377,12 @@ int main(void)
     printf("signs with another resolution: %g, %d parts drawn again\n", error, covered);
     assert_true(error < 1e-3 && covered > 500);
     test_edges();
-    error = test_tone_mapping();
+    error = test_tone_mapping(true);
     printf("with tone mapping: %g\n", error);
     assert_true(error < 1e-3);
+    // Colors of dialogue are rounded before
+    error = test_tone_mapping(false);
+    printf("with tone mapping, 8 bits: %g\n", error);
+    assert_true(error < 0.5 / 255 + 1e-3);
     return 0;
 }

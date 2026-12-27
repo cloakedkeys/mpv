@@ -380,6 +380,8 @@ features += {'ass-event-hidden': cc.has_function('ass_track_is_event_hidden', de
                                                  prefix: '#include <ass/ass.h>')}
 features += {'ass-role-size': cc.has_function('ass_compositor_set_role_size', dependencies: libass,
                                               prefix: '#include <ass/ass.h>')}
+features += {'ass-role-format': cc.has_function('ass_compositor_set_role_format', dependencies: libass,
+                                                prefix: '#include <ass/ass.h>')}
 features += {'ass-peak-luminance': cc.has_member('ASS_Track', 'PeakLuminance', dependencies: libass,
                                                  prefix: '#include <ass/ass.h>')}
 
