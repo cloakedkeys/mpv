@@ -39,10 +39,6 @@ struct mp_thread_pool {
     mp_thread *threads;
     int num_threads;
 
-    // Threads which are ending because of a timeout, and have to be joined.
-    mp_thread *ending;
-    int num_ending;
-
     // Number of threads which have taken up work and are still processing it.
     int busy_threads;
 
@@ -97,13 +93,13 @@ static MP_THREAD_VOID worker_thread(void *arg)
     }
 
     // If no termination signal was given, it must mean we died because of a
-    // timeout. Don't detach: somebody has to join us before libmpv is unloaded.
+    // timeout, and nobody is waiting for us. We have to remove ourselves.
     if (!pool->terminate) {
         for (int n = 0; n < pool->num_threads; n++) {
             if (mp_thread_id_equal(mp_thread_get_id(pool->threads[n]),
                                    mp_thread_current_id()))
             {
-                MP_TARRAY_APPEND(pool, pool->ending, pool->num_ending, pool->threads[n]);
+                mp_thread_detach(pool->threads[n]);
                 MP_TARRAY_REMOVE_AT(pool->threads, pool->num_threads, n);
                 mp_mutex_unlock(&pool->lock);
                 MP_THREAD_RETURN();
@@ -114,14 +110,6 @@ static MP_THREAD_VOID worker_thread(void *arg)
 
     mp_mutex_unlock(&pool->lock);
     MP_THREAD_RETURN();
-}
-
-// These threads don't need the lock anymore, so it doesn't matter if it's held.
-static void join_ending_threads(struct mp_thread_pool *pool)
-{
-    for (int n = 0; n < pool->num_ending; n++)
-        mp_thread_join(pool->ending[n]);
-    pool->num_ending = 0;
 }
 
 static void thread_pool_dtor(void *ctx)
@@ -144,7 +132,6 @@ static void thread_pool_dtor(void *ctx)
 
     for (int n = 0; n < num_threads; n++)
         mp_thread_join(threads[n]);
-    join_ending_threads(pool);
 
     mp_assert(pool->num_work == 0);
     mp_assert(pool->num_threads == 0);
@@ -156,7 +143,6 @@ static bool add_thread(struct mp_thread_pool *pool)
 {
     mp_thread thread;
 
-    join_ending_threads(pool);
     if (mp_thread_create(&thread, worker_thread, pool) != 0)
         return false;
 
