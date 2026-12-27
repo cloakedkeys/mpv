@@ -313,14 +313,18 @@ static bool is_packet_visible(struct demux_packet *p, double video_pts)
 // to be decoded again if the subtitle decoder is reinitialized.
 static void free_old_pkts(struct dec_sub *sub, double video_pts)
 {
-    while (sub->first_cached_pkt < sub->cached_pkt_pos) {
-        struct demux_packet **pkt = &sub->cached_pkts[sub->first_cached_pkt];
+    int first = sub->cached_pkt_pos;
+    for (int n = sub->cached_pkt_pos - 1; n >= sub->first_cached_pkt; n--) {
+        struct demux_packet *pkt = sub->cached_pkts[n];
+        sub->cached_pkts[n] = NULL;
         // Without a known duration, they end once the next one starts.
-        if ((*pkt)->sub_duration >= 0 && is_packet_visible(*pkt, video_pts))
-            break;
-        TA_FREEP(pkt);
-        sub->first_cached_pkt++;
+        if (pkt->sub_duration >= 0 && video_pts <= pkt->pts + pkt->sub_duration) {
+            sub->cached_pkts[--first] = pkt; // no gaps between those left
+        } else {
+            demux_packet_pool_push(sub->packet_pool, pkt);
+        }
     }
+    sub->first_cached_pkt = first;
 }
 
 static bool update_pkt_cache(struct dec_sub *sub, double video_pts)
