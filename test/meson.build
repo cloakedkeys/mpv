@@ -23,6 +23,7 @@ test_utils_files = [
     'options/m_config_frontend.c',
     'options/m_option.c',
     'osdep/io.c',
+    'osdep/threads.c',
     'osdep/timer.c',
     timer_source,
     'ta/ta.c',

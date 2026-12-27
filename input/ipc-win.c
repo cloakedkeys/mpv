@@ -317,10 +317,8 @@ static void ipc_start_client(struct mp_ipc_ctx *ctx, struct client_arg *client)
         goto err;
     client->log = mp_client_get_log(client->client);
 
-    mp_thread client_thr;
-    if (mp_thread_create(&client_thr, client_thread, client))
+    if (mp_thread_create_detached(client_thread, client))
         goto err;
-    mp_thread_detach(client_thr);
     return;
 
 err:

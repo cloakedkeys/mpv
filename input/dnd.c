@@ -151,9 +151,6 @@ void mp_dnd_init(mpv_handle *mpv)
     mpv_destroy(mpv);
     return;
 #endif
-    mp_thread mpv_event_loop;
-    if (!mp_thread_create(&mpv_event_loop, mpv_event_loop_fn, mpv))
-        mp_thread_detach(mpv_event_loop);
-    else
+    if (mp_thread_create_detached(mpv_event_loop_fn, mpv))
         mpv_destroy(mpv);
 }

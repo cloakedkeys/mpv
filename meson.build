@@ -276,6 +276,7 @@ sources = files(
     ## osdep
     'osdep/io.c',
     'osdep/subprocess.c',
+    'osdep/threads.c',
     'osdep/timer.c',
 
     ## tree_allocator

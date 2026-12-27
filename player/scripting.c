@@ -187,13 +187,11 @@ static int64_t mp_load_script(struct MPContext *mpctx, const char *fname)
     if (backend->no_thread) {
         run_script(arg);
     } else {
-        mp_thread thread;
-        if (mp_thread_create(&thread, script_thread, arg)) {
+        if (mp_thread_create_detached(script_thread, arg)) {
             mpv_destroy(arg->client);
             talloc_free(arg);
             return -1;
         }
-        mp_thread_detach(thread);
     }
 
     return id;
