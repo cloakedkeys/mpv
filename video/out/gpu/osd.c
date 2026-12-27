@@ -333,7 +333,8 @@ void mpgl_osd_generate(struct mpgl_osd *ctx, struct mp_osd_res res, double pts,
 
     set_res(ctx, res, stereo_mode);
 
-    osd_draw(ctx->osd, ctx->osd_res, pts, draw_flags, ctx->formats, gen_osd_cb, ctx);
+    osd_draw(ctx->osd, ctx->osd_res, pts, draw_flags | OSD_DRAW_VIDEO_COLORS,
+             ctx->formats, gen_osd_cb, ctx);
     ctx->stereo_mode = stereo_mode;
 }
 

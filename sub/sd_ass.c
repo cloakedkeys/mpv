@@ -99,6 +99,7 @@ struct sd_ass_priv {
     bool has_emoji;
     bool blend_signs;       // see OSD_DRAW_BLEND_SIGNS
     bool scale_signs;       // see OSD_DRAW_SCALE_SIGNS
+    bool video_colors;      // see OSD_DRAW_VIDEO_COLORS
     struct compositor_colors colors;
     struct sub_bitmap *regions;
 #endif
@@ -1102,6 +1103,13 @@ static bool has_video_typesetting(const struct sd_ass_priv *ctx, const ASS_Track
            track->ColorMatch != ASS_COLOR_MATCH_GENERIC;
 }
 
+// Whether the colors of the script are used like those of the video, which is SDR.
+static bool matches_sdr_video(const struct sd_ass_priv *ctx, const ASS_Track *track)
+{
+    return !pl_color_transfer_is_hdr(ctx->video_params.color.transfer) &&
+           has_video_typesetting(ctx, track);
+}
+
 static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole role)
 {
     struct sd_ass_priv *ctx = sd->priv;
@@ -1188,9 +1196,9 @@ static void configure_role(struct sd *sd, const ASS_Track *track, ASS_RegionRole
             region->space = script;
             set_color_map(font_map, pl_color_space_srgb, script, 1);
         }
-    } else if (regions && video_known) {
+    } else if ((regions || ctx->video_colors) && video_known) {
         set_color_map(font_map, pl_color_space_srgb, video, 1);
-        if (role == ASS_ROLE_TYPESETTING && ctx->blend_signs)
+        if (regions && role == ASS_ROLE_TYPESETTING && ctx->blend_signs)
             region->mode = SUB_COLOR_VIDEO;
     }
 }
@@ -1289,7 +1297,8 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         ctx->compositor_format = format;
         ctx->colors_configured = false;
     }
-    if (!ctx->colors_configured)
+    bool new_colors = !ctx->colors_configured;
+    if (new_colors)
         configure_colors(sd, track, video_color_space);
 
     struct sub_region_res region_res = {0};
@@ -1302,14 +1311,16 @@ static struct sub_bitmaps *get_compositor_bitmaps(struct sd *sd, ASS_Track *trac
         MP_ERR(sd, "Failed to render subtitles.\n");
         return NULL;
     }
-    changed |= new_format;
+    changed |= new_format || new_colors;
 
     struct sub_bitmaps imgs = {
         .format = format,
         .change_id = !!changed,
         .id_space = ctx->compositor_id,
-        // Other VOs don't expect SUBBITMAP_BGRA to be text in this color space.
-        .video_color_space = video_color_space && format == SUBBITMAP_REGIONS,
+        // Otherwise, VOs expect that text in SUBBITMAP_BGRA is sRGB.
+        .video_color_space = video_color_space &&
+                             (format == SUBBITMAP_REGIONS ||
+                              (ctx->video_colors && matches_sdr_video(ctx, track))),
         .region_colors = { ctx->colors.regions[0], ctx->colors.regions[1] },
         .region_res = region_res,
     };
@@ -1722,6 +1733,10 @@ static int control(struct sd *sd, enum sd_ctrl cmd, void *arg)
         // This also changes region_deep, so colors are configured again
         ctx->blend_signs = *(int *)arg & OSD_DRAW_BLEND_SIGNS;
         ctx->scale_signs = *(int *)arg & OSD_DRAW_SCALE_SIGNS;
+        if (ctx->video_colors != !!(*(int *)arg & OSD_DRAW_VIDEO_COLORS)) {
+            ctx->video_colors = !ctx->video_colors;
+            ctx->colors_configured = false;
+        }
         return CONTROL_OK;
 #endif
 #if HAVE_ASS_GROUPS
