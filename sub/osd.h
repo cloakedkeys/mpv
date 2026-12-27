@@ -282,6 +282,8 @@ enum mp_osd_draw_flags {
     OSD_DRAW_BLEND_SIGNS = (1 << 3),
     // The VO supports sub_bitmap.region_scaled.
     OSD_DRAW_SCALE_SIGNS = (1 << 4),
+    // The VO supports sub_bitmaps.video_color_space for text in SUBBITMAP_BGRA.
+    OSD_DRAW_VIDEO_COLORS = (1 << 5),
 };
 
 void osd_draw(struct osd_state *osd, struct mp_osd_res res,
