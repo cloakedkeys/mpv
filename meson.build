@@ -378,6 +378,8 @@ features += {'ass-groups': cc.has_function('ass_track_set_group_hidden', depende
                                            prefix: '#include <ass/ass.h>')}
 features += {'ass-event-hidden': cc.has_function('ass_track_is_event_hidden', dependencies: libass,
                                                  prefix: '#include <ass/ass.h>')}
+features += {'ass-event-emoji': cc.has_function('ass_track_event_has_emoji', dependencies: libass,
+                                                prefix: '#include <ass/ass.h>')}
 features += {'ass-role-size': cc.has_function('ass_compositor_set_role_size', dependencies: libass,
                                               prefix: '#include <ass/ass.h>')}
 features += {'ass-role-format': cc.has_function('ass_compositor_set_role_format', dependencies: libass,
