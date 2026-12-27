@@ -201,10 +201,28 @@ static void gen_osd_cb(void *pctx, struct sub_bitmaps *imgs)
            osd->num_subparts * sizeof(osd->subparts[0]));
 }
 
-bool mpgl_osd_is_video_color_space(struct mpgl_osd *ctx, int index)
+static bool uses_video_color_space(const struct mpgl_osd_part *part, int n, bool video_hdr)
+{
+    // Text is never HDR, unless it's an image with its own flag
+    if (part->format == SUBBITMAP_LIBASS)
+        return part->video_color_space && !video_hdr;
+    return part->video_color_space || part->subparts[n].bgra.video_color_space;
+}
+
+int mpgl_osd_get_run(struct mpgl_osd *ctx, int index, int start, bool video_hdr,
+                     bool *video_color_space)
 {
     mp_assert(index >= 0 && index < MAX_OSD_PARTS);
-    return ctx->parts[index]->video_color_space;
+    struct mpgl_osd_part *part = ctx->parts[index];
+    if (start >= part->num_subparts)
+        return 0;
+
+    *video_color_space = uses_video_color_space(part, start, video_hdr);
+    int end = start + 1;
+    while (end < part->num_subparts &&
+           uses_video_color_space(part, end, video_hdr) == *video_color_space)
+        end++;
+    return end - start;
 }
 
 bool mpgl_osd_is_premultiplied(struct mpgl_osd *ctx, int index)
@@ -259,12 +277,13 @@ static void write_quad(struct vertex *va, struct gl_transform t,
 #undef COLOR_INIT
 }
 
-static void generate_verts(struct mpgl_osd_part *part, struct gl_transform t)
+static void generate_verts(struct mpgl_osd_part *part, struct gl_transform t,
+                           int start, int count)
 {
     MP_TARRAY_GROW(part, part->vertices,
-                   part->num_vertices + part->num_subparts * 6);
+                   part->num_vertices + count * 6);
 
-    for (int n = 0; n < part->num_subparts; n++) {
+    for (int n = start; n < start + count; n++) {
         struct sub_bitmap *b = &part->subparts[n];
         struct vertex *va = &part->vertices[part->num_vertices];
 
@@ -284,7 +303,7 @@ static void generate_verts(struct mpgl_osd_part *part, struct gl_transform t)
 }
 
 
-void mpgl_osd_draw_finish(struct mpgl_osd *ctx, int index,
+void mpgl_osd_draw_finish(struct mpgl_osd *ctx, int index, int start, int count,
                           struct gl_shader_cache *sc, const struct ra_fbo *fbo)
 {
     struct mpgl_osd_part *part = ctx->parts[index];
@@ -304,7 +323,7 @@ void mpgl_osd_draw_finish(struct mpgl_osd *ctx, int index,
             t.t[0] += a_x * t.m[0][0] + a_y * t.m[1][0];
             t.t[1] += a_x * t.m[0][1] + a_y * t.m[1][1];
 
-            generate_verts(part, t);
+            generate_verts(part, t, start, count);
         }
     }
 

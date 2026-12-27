@@ -50,7 +50,7 @@ void pass_delinearize(struct gl_shader_cache *sc, enum pl_color_transfer trc);
 void pass_color_map(struct gl_shader_cache *sc, bool is_linear,
                     const struct pl_color_space *src, const struct pl_color_space *dst,
                     enum mp_csp_light src_light, enum mp_csp_light dst_light,
-                    const struct gl_tone_map_opts *opts);
+                    const struct gl_tone_map_opts *opts, bool update_peak);
 
 void pass_sample_deband(struct gl_shader_cache *sc, struct deband_opts *opts,
                         AVLFG *lfg, enum pl_color_transfer trc);
