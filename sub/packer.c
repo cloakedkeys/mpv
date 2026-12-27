@@ -269,6 +269,9 @@ void mp_sub_packer_pack_ass(struct mp_sub_packer *p, ASS_Image **image_lists,
     int format = preferred_osd_format == SUBBITMAP_BGRA ? SUBBITMAP_BGRA
                                                         : SUBBITMAP_LIBASS;
 
+    if (p->cached_subs.video_color_space != video_color_space)
+        image_lists_changed = true;
+
     if (p->cached_subs_valid && !image_lists_changed &&
         p->cached_subs.format == format)
     {

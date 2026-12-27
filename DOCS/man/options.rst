@@ -2734,6 +2734,10 @@ Subtitles
     ``--interpolation``, it's then interpolated like the video. If the colors of
     SDR video don't have to be converted, this isn't needed.
 
+    With ``--vo=gpu``, colors of typesetting made for the video are converted like
+    those of the video, but it's blended with it afterwards. Transparent parts can
+    look different, and typesetting for HDR only has 8 bits per component.
+
 ``--sub-ass-color-glyphs=<yes|no>``
     Use the colors of fonts, e.g. for emoji (default: yes). This only has an effect
     if ``--sub-ass-compositor`` is used for the script. Not compatible with
@@ -2959,6 +2963,8 @@ Subtitles
     ``video`` uses all video metadata including peak detection,
     ``video-dynamic`` uses only per-scene video metadata,
     ``video-static`` uses only static video metadata, (``--vo=gpu-next`` only)
+
+    ``--vo=gpu`` always limits them to 1000 cd/m².
 
     This also affects image subtitle brightness in HDR tone mapping with
     ``--blend-subtitles=<yes|video>``.

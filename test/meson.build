@@ -117,6 +117,14 @@ split_regions = executable('split-regions', files('split_regions.c'), include_di
                            dependencies: [libplacebo, libm], link_with: test_utils)
 test('split-regions', split_regions)
 
+# Needs almost everything, and linking this is more complicated on macOS.
+if not darwin
+    sub_colors = executable('sub-colors', files('sub_colors.c'), include_directories: incdir,
+                            objects: libmpv.extract_all_objects(recursive: true),
+                            dependencies: dependencies)
+    test('sub-colors', sub_colors)
+endif
+
 timer = executable('timer', files('timer.c'), include_directories: incdir, link_with: test_utils)
 test('timer', timer)
 

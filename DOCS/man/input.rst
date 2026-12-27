@@ -978,7 +978,8 @@ OSD Commands
     and sRGB transfer). They are ignored if ``video_colorspace`` is set.
 
     Currently only ``--vo=gpu-next`` honors these parameters. ``--vo=gpu``
-    always assumes the overlay is sRGB and adapts it to the display. Other
+    only honors ``video_colorspace``. It assumes that all other overlays are
+    sRGB, and adapts them to the display. Other
     VOs ignore these parameters, and either blend the overlay without any
     colorspace conversion or pass it to the system compositor.
 

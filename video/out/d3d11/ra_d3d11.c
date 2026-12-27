@@ -1309,6 +1309,30 @@ static int desc_namespace(struct ra *ra, enum ra_vartype type)
     return type;
 }
 
+// Pixel shaders share the UAV registers with the render target, which uses the
+// first one. renderpass_run_raster() binds UAVs starting from the second one.
+static spvc_result shift_uav_bindings(spvc_compiler compiler)
+{
+    static const spvc_resource_type types[] = {
+        SPVC_RESOURCE_TYPE_STORAGE_BUFFER,
+        SPVC_RESOURCE_TYPE_STORAGE_IMAGE,
+    };
+    spvc_resources resources;
+    spvc_result res = spvc_compiler_create_shader_resources(compiler, &resources);
+    for (int n = 0; n < MP_ARRAY_SIZE(types) && res == SPVC_SUCCESS; n++) {
+        const spvc_reflected_resource *list;
+        size_t num;
+        res = spvc_resources_get_resource_list_for_type(resources, types[n], &list, &num);
+        for (size_t i = 0; res == SPVC_SUCCESS && i < num; i++) {
+            unsigned binding = spvc_compiler_get_decoration(compiler, list[i].id,
+                                                            SpvDecorationBinding);
+            spvc_compiler_set_decoration(compiler, list[i].id, SpvDecorationBinding,
+                                         binding + 1);
+        }
+    }
+    return res;
+}
+
 static bool compile_glsl(struct ra *ra, enum glsl_shader type,
                          const char *glsl, ID3DBlob **out)
 {
@@ -1364,6 +1388,11 @@ static bool compile_glsl(struct ra *ra, enum glsl_shader type,
         SPVC_COMPILER_OPTION_HLSL_SHADER_MODEL, sc_shader_model);
     if (sc_res != SPVC_SUCCESS)
         goto done;
+    // Otherwise, readonly buffers would use the registers of textures
+    sc_res = spvc_compiler_options_set_bool(sc_opts,
+        SPVC_COMPILER_OPTION_HLSL_FORCE_STORAGE_BUFFER_AS_UAV, SPVC_TRUE);
+    if (sc_res != SPVC_SUCCESS)
+        goto done;
     if (type == GLSL_SHADER_VERTEX) {
         // FLIP_VERTEX_Y is only valid for vertex shaders
         sc_res = spvc_compiler_options_set_bool(sc_opts,
@@ -1374,6 +1403,12 @@ static bool compile_glsl(struct ra *ra, enum glsl_shader type,
     sc_res = spvc_compiler_install_compiler_options(sc_compiler, sc_opts);
     if (sc_res != SPVC_SUCCESS)
         goto done;
+
+    if (type == GLSL_SHADER_FRAGMENT) {
+        sc_res = shift_uav_bindings(sc_compiler);
+        if (sc_res != SPVC_SUCCESS)
+            goto done;
+    }
 
     sc_res = spvc_compiler_compile(sc_compiler, &hlsl);
     if (sc_res != SPVC_SUCCESS)

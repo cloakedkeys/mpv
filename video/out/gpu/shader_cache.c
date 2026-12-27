@@ -40,6 +40,7 @@ struct sc_uniform {
     const char *glsl_type;
     union uniform_val v;
     char *buffer_format;
+    bool buffer_readonly;
     // for SC_UNIFORM_TYPE_UBO/PUSHC:
     struct ra_layout layout;
     size_t offset; // byte offset within the buffer
@@ -344,7 +345,8 @@ void gl_sc_uniform_image2D_wo(struct gl_shader_cache *sc, const char *name,
     u->v.tex = tex;
 }
 
-void gl_sc_ssbo(struct gl_shader_cache *sc, char *name, struct ra_buf *buf,
+// Fragment shaders can only write to it with some GPUs, so use readonly there.
+void gl_sc_ssbo(struct gl_shader_cache *sc, char *name, struct ra_buf *buf, bool readonly,
                 char *format, ...)
 {
     mp_assert(sc->ra->caps & RA_CAP_BUF_RW);
@@ -355,6 +357,7 @@ void gl_sc_ssbo(struct gl_shader_cache *sc, char *name, struct ra_buf *buf,
     u->glsl_type = "";
     u->input.binding = gl_sc_next_binding(sc, u->input.type);
     u->v.buf = buf;
+    u->buffer_readonly = readonly;
 
     va_list ap;
     va_start(ap, format);
@@ -716,8 +719,9 @@ static void add_uniforms(struct gl_shader_cache *sc, bstr *dst)
                 u->input.binding, u->input.name, u->buffer_format);
             break;
         case RA_VARTYPE_BUF_RW:
-            ADD(dst, "layout(std430, binding=%d) restrict coherent buffer %s { %s };\n",
-                u->input.binding, u->input.name, u->buffer_format);
+            ADD(dst, "layout(std430, binding=%d) restrict coherent %sbuffer %s { %s };\n",
+                u->input.binding, u->buffer_readonly ? "readonly " : "",
+                u->input.name, u->buffer_format);
             break;
         case RA_VARTYPE_IMG_W: {
             // For better compatibility, we have to explicitly label the

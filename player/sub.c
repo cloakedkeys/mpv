@@ -102,6 +102,13 @@ static bool update_subtitle(struct MPContext *mpctx, double video_pts,
 
     if (mpctx->vo_chain) {
         struct mp_image_params params = mpctx->vo_chain->filter->input_params;
+        // Filters can change colors, and subtitles are drawn on the result.
+        // Everything else has to be about the original video.
+        struct mp_image_params out = mpctx->vo_chain->filter->output_params;
+        if (out.imgfmt) {
+            mp_image_params_guess_csp(&out);
+            params.color = out.color;
+        }
         if (params.imgfmt)
             sub_control(dec_sub, SD_CTRL_SET_VIDEO_PARAMS, &params);
     }

@@ -645,6 +645,7 @@ static void hdr_update_peak(struct gl_shader_cache *sc,
     GLSL(uint num_wg = gl_NumWorkGroups.x * gl_NumWorkGroups.y;)
     GLSL(if (gl_LocalInvocationIndex == 0u && atomicAdd(counter, 1u) == num_wg - 1u) {)
     GLSL(    counter = 0u;)
+    GLSL(    used = average;) // for the OSD, which is drawn later
     GLSL(    vec2 cur = vec2(float(frame_sum) / float(num_wg), frame_max);)
     GLSLF("  cur *= vec2(1.0/%f, 1.0/%f);\n", log_scale, sig_scale);
     GLSL(    cur.x = exp(cur.x);)
@@ -686,7 +687,7 @@ static inline float pq_delinearize(float x)
 // is 0, we will use peak detection instead
 static void pass_tone_map(struct gl_shader_cache *sc,
                           float src_peak, float dst_peak,
-                          const struct gl_tone_map_opts *opts)
+                          const struct gl_tone_map_opts *opts, bool update_peak)
 {
     GLSLF("// HDR tone mapping\n");
 
@@ -700,8 +701,16 @@ static void pass_tone_map(struct gl_shader_cache *sc,
     GLSLF("float sig_peak = %f;\n", src_peak);
     GLSLF("float sig_avg = %f;\n", sdr_avg);
 
-    if (opts->compute_peak >= 0)
-        hdr_update_peak(sc, opts);
+    if (opts->compute_peak >= 0) {
+        if (update_peak) {
+            hdr_update_peak(sc, opts);
+        } else {
+            GLSL(if (used.y > 0.0) {)
+            GLSL(    sig_avg  = max(1e-3, used.x);)
+            GLSL(    sig_peak = max(1.00, used.y);)
+            GLSL(})
+        }
+    }
 
     // Always hard-clip the upper bound of the signal range to avoid functions
     // exploding on inputs greater than 1.0
@@ -841,11 +850,12 @@ static void pass_tone_map(struct gl_shader_cache *sc,
 // linearized (e.g. for linear-scaling). If `opts->compute_peak` is true, we
 // will detect the peak instead of relying on metadata. Note that this requires
 // the caller to have already bound the appropriate SSBO and set up the compute
-// shader metadata
+// shader metadata. Without update_peak, the peak of the last video frame is used,
+// and this doesn't have to be a compute shader.
 void pass_color_map(struct gl_shader_cache *sc, bool is_linear,
                     const struct pl_color_space *src, const struct pl_color_space *dst,
                     enum mp_csp_light src_light, enum mp_csp_light dst_light,
-                    const struct gl_tone_map_opts *opts)
+                    const struct gl_tone_map_opts *opts, bool update_peak)
 {
     GLSLF("// color mapping\n");
 
@@ -883,7 +893,7 @@ void pass_color_map(struct gl_shader_cache *sc, bool is_linear,
     // Tone map to prevent clipping due to excessive brightness
     if (src->hdr.max_luma > dst->hdr.max_luma) {
         pass_tone_map(sc, src->hdr.max_luma / MP_REF_WHITE,
-                      dst->hdr.max_luma / MP_REF_WHITE, opts);
+                      dst->hdr.max_luma / MP_REF_WHITE, opts, update_peak);
     }
 
     // Adapt to the right colorspace if necessary

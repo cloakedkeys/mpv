@@ -2906,12 +2906,18 @@ static void pass_colormanage(struct gl_video *p, struct pl_color_space src,
     bool detect_peak = tone_map.compute_peak >= 0 && pl_color_space_is_hdr(&src)
                        && src.hdr.max_luma > dst.hdr.max_luma;
 
+    // The OSD has to use the peak which was used for the video
+    if (osd && !p->hdr_peak_ssbo)
+        detect_peak = false;
+
     if (detect_peak && !p->hdr_peak_ssbo) {
         struct {
             float average[2];
             int32_t frame_sum;
             uint32_t frame_max;
             uint32_t counter;
+            uint32_t padding;
+            float used[2];
         } peak_ssbo = {0};
 
         struct ra_buf_params params = {
@@ -2929,20 +2935,25 @@ static void pass_colormanage(struct gl_video *p, struct pl_color_space src,
     }
 
     if (detect_peak) {
-        pass_describe(p, "detect HDR peak");
-        pass_is_compute(p, 8, 8, true); // 8x8 is good for performance
-        gl_sc_ssbo(p->sc, "PeakDetect", p->hdr_peak_ssbo,
+        if (!osd) {
+            pass_describe(p, "detect HDR peak");
+            pass_is_compute(p, 8, 8, true); // 8x8 is good for performance
+        }
+        gl_sc_ssbo(p->sc, "PeakDetect", p->hdr_peak_ssbo, osd,
             "vec2 average;"
             "int frame_sum;"
             "uint frame_max;"
             "uint counter;"
+            "uint padding;"
+            "vec2 used;"
         );
     } else {
         tone_map.compute_peak = -1;
     }
 
     // Adapt from src to dst as necessary
-    pass_color_map(p->sc, p->use_linear && !osd, &src, &dst, src_light, dst_light, &tone_map);
+    pass_color_map(p->sc, p->use_linear && !osd, &src, &dst, src_light, dst_light,
+                   &tone_map, !osd);
 
     if (!osd) {
         struct mp_csp_params cparams = MP_CSP_PARAMS_DEFAULTS;
@@ -3144,30 +3155,47 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
     mpgl_osd_generate(p->osd, rect, pts, p->image_params.stereo3d, osd_flags);
 
     timer_pool_start(p->osd_timer);
+    const struct pl_color_space *video = &p->image_params.color;
     for (int n = 0; n < MAX_OSD_PARTS; n++) {
-        // (This returns false if this part is empty with nothing to draw.)
-        if (!mpgl_osd_draw_prepare(p->osd, n, p->sc))
-            continue;
-        // When subtitles need to be color managed, treat those made for SDR
-        // video like the video, so that their colors match. Assume that
-        // everything else is in sRGB (for lack of anything saner to do)
-        if (cms) {
-            struct pl_color_space src = pl_color_space_srgb;
-            const struct pl_color_space *video = &p->image_params.color;
-            if (mpgl_osd_is_video_color_space(p->osd, n) && video->primaries &&
-                video->transfer && !pl_color_space_is_hdr(video))
-                src = *video;
+        bool video_colors;
+        int count;
+        for (int start = 0;
+             (count = mpgl_osd_get_run(p->osd, n, start, &video_colors));
+             start += count)
+        {
+            // (This returns false if this part is empty with nothing to draw.)
+            if (!mpgl_osd_draw_prepare(p->osd, n, p->sc))
+                break;
+            // Many PGS subtitles were made for SDR, and white would be as bright
+            // as possible. Limit them to a common peak of HDR video. For HLG, this
+            // is the nominal peak anyway.
+            bool limit = video->transfer == PL_COLOR_TRC_PQ &&
+                         mpgl_osd_is_image_sub(p->osd, n);
             // Transparent pixels would get wrong colors otherwise
-            bool premultiplied = mpgl_osd_is_premultiplied(p->osd, n);
-            if (premultiplied)
+            bool unpremultiply = (cms || limit) && mpgl_osd_is_premultiplied(p->osd, n);
+            if (unpremultiply)
                 GLSL(if (color.a > 0.0) color.rgb /= color.a;)
-            pass_colormanage(p, src, MP_CSP_LIGHT_DISPLAY,
-                             &fbo->color_space, frame_flags, true);
+            if (limit) {
+                GLSLF("color.rgb = min(color.rgb, vec3(%f));\n",
+                      pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, 1000));
+            }
+            // When subtitles need to be color managed, treat those made for the
+            // video like the video, so that their colors match. Assume that
+            // everything else is in sRGB (for lack of anything saner to do)
+            if (cms) {
+                struct pl_color_space src = pl_color_space_srgb;
+                enum mp_csp_light light = MP_CSP_LIGHT_DISPLAY;
+                if (video_colors && video->primaries && video->transfer) {
+                    src = *video;
+                    light = p->image_params.light;
+                }
+                pass_colormanage(p, src, light, &fbo->color_space, frame_flags, true);
+            }
             // Black isn't always 0 afterwards, but has to be if it's transparent
-            if (premultiplied)
+            if (unpremultiply)
                 GLSL(color.rgb = color.a > 0.0 ? color.rgb * color.a : vec3(0.0);)
+            mpgl_osd_draw_finish(p->osd, n, start, count, p->sc, fbo);
         }
-        mpgl_osd_draw_finish(p->osd, n, p->sc, fbo);
     }
 
     timer_pool_stop(p->osd_timer);
