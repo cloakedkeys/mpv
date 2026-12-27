@@ -53,6 +53,7 @@ struct mpgl_osd_part {
     struct ra_tex *texture;
     int w, h;
     int num_subparts;
+    bool video_color_space;
     struct sub_bitmap *subparts;
     int num_vertices;
     struct vertex *vertices;
@@ -193,10 +194,17 @@ static void gen_osd_cb(void *pctx, struct sub_bitmaps *imgs)
         osd->change_id = imgs->change_id;
     }
     osd->num_subparts = ok ? imgs->num_parts : 0;
+    osd->video_color_space = imgs->video_color_space;
 
     MP_TARRAY_GROW(osd, osd->subparts, osd->num_subparts);
     memcpy(osd->subparts, imgs->parts,
            osd->num_subparts * sizeof(osd->subparts[0]));
+}
+
+bool mpgl_osd_is_video_color_space(struct mpgl_osd *ctx, int index)
+{
+    mp_assert(index >= 0 && index < MAX_OSD_PARTS);
+    return ctx->parts[index]->video_color_space;
 }
 
 bool mpgl_osd_draw_prepare(struct mpgl_osd *ctx, int index,

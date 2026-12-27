@@ -3148,10 +3148,16 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
         // (This returns false if this part is empty with nothing to draw.)
         if (!mpgl_osd_draw_prepare(p->osd, n, p->sc))
             continue;
-        // When subtitles need to be color managed, assume they're in sRGB
-        // (for lack of anything saner to do)
+        // When subtitles need to be color managed, treat those made for SDR
+        // video like the video, so that their colors match. Assume that
+        // everything else is in sRGB (for lack of anything saner to do)
         if (cms) {
-            pass_colormanage(p, pl_color_space_srgb, MP_CSP_LIGHT_DISPLAY,
+            struct pl_color_space src = pl_color_space_srgb;
+            const struct pl_color_space *video = &p->image_params.color;
+            if (mpgl_osd_is_video_color_space(p->osd, n) && video->primaries &&
+                video->transfer && !pl_color_space_is_hdr(video))
+                src = *video;
+            pass_colormanage(p, src, MP_CSP_LIGHT_DISPLAY,
                              &fbo->color_space, frame_flags, true);
         }
         mpgl_osd_draw_finish(p->osd, n, p->sc, fbo);
