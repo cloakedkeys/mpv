@@ -3182,8 +3182,9 @@ static void pass_draw_osd(struct gl_video *p, int osd_flags, int frame_flags,
                 if (premultiplied)
                     GLSL(if (color.a > 0.0) color.rgb /= color.a;)
                 pass_colormanage(p, src, light, &fbo->color_space, frame_flags, true);
+                // Black isn't always 0 afterwards, but has to be if it's transparent
                 if (premultiplied)
-                    GLSL(if (color.a > 0.0) color.rgb *= color.a;)
+                    GLSL(color.rgb = color.a > 0.0 ? color.rgb * color.a : vec3(0.0);)
             }
             mpgl_osd_draw_finish(p->osd, n, start, count, p->sc, fbo);
         }
