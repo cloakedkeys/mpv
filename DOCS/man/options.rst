@@ -2703,7 +2703,8 @@ Subtitles
 
     :auto:      Only for scripts which need it for their colors, and for text
                 without styles like SRT (default). These are scripts with emoji
-                unless ``--sub-ass-color-glyphs=no`` is used, scripts for HDR
+                unless ``--sub-ass-color-glyphs=no`` is used (libass has to
+                support finding them), scripts for HDR
                 (``Transfer Function: PQ`` or ``HLG``), and those with
                 ``Color Match: Generic`` or ``Reference White``, as described
                 below.
