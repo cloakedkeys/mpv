@@ -147,11 +147,6 @@ static inline int mp_thread_join(mp_thread thread)
     return 0;
 }
 
-static inline int mp_thread_detach(mp_thread thread)
-{
-    return CloseHandle(thread) ? 0 : EINVAL;
-}
-
 #define mp_thread_current_id GetCurrentThreadId
 #define mp_thread_id_equal(a, b) ((a) == (b))
 #define mp_thread_get_id(thread) GetThreadId(thread)

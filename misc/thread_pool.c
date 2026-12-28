@@ -116,12 +116,20 @@ static MP_THREAD_VOID worker_thread(void *arg)
     MP_THREAD_RETURN();
 }
 
-// These threads don't need the lock anymore, so it doesn't matter if it's held.
-static void join_ending_threads(struct mp_thread_pool *pool)
+// Must be called locked, and unlocks the pool before waiting for any thread.
+static void unlock_and_join_ending(struct mp_thread_pool *pool)
 {
-    for (int n = 0; n < pool->num_ending; n++)
-        mp_thread_join(pool->ending[n]);
+    mp_thread *ending = talloc_steal(NULL, pool->ending);
+    int num_ending = pool->num_ending;
+
+    pool->ending = NULL;
     pool->num_ending = 0;
+
+    mp_mutex_unlock(&pool->lock);
+
+    for (int n = 0; n < num_ending; n++)
+        mp_thread_join(ending[n]);
+    talloc_free(ending);
 }
 
 static void thread_pool_dtor(void *ctx)
@@ -140,11 +148,10 @@ static void thread_pool_dtor(void *ctx)
     pool->threads = NULL;
     pool->num_threads = 0;
 
-    mp_mutex_unlock(&pool->lock);
+    unlock_and_join_ending(pool);
 
     for (int n = 0; n < num_threads; n++)
         mp_thread_join(threads[n]);
-    join_ending_threads(pool);
 
     mp_assert(pool->num_work == 0);
     mp_assert(pool->num_threads == 0);
@@ -156,7 +163,6 @@ static bool add_thread(struct mp_thread_pool *pool)
 {
     mp_thread thread;
 
-    join_ending_threads(pool);
     if (mp_thread_create(&thread, worker_thread, pool) != 0)
         return false;
 
@@ -220,7 +226,7 @@ static bool thread_pool_add(struct mp_thread_pool *pool, void (*fn)(void *ctx),
         mp_cond_signal(&pool->wakeup);
     }
 
-    mp_mutex_unlock(&pool->lock);
+    unlock_and_join_ending(pool);
     return ok;
 }
 

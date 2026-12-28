@@ -216,6 +216,8 @@ void mp_destroy(struct MPContext *mpctx)
     mp_mutex_destroy(&mpctx->abort_lock);
     talloc_free(mpctx->mconfig); // destroy before dispatch
     talloc_free(mpctx);
+
+    mp_detached_threads_unref();
 }
 
 static bool handle_help_options(struct MPContext *mpctx)
@@ -272,6 +274,7 @@ struct MPContext *mp_create(void)
         talloc_enable_leak_report();
 
     mp_time_init();
+    mp_detached_threads_ref();
 
     struct MPContext *mpctx = talloc(NULL, MPContext);
     *mpctx = (struct MPContext){

@@ -496,10 +496,8 @@ static MP_THREAD_VOID win_event_loop_fn(void *arg)
     MP_THREAD_RETURN();
 }
 
-static void mpv_event_loop_fn(void *arg)
+static void run_mpv_event_loop(mpv_handle *mpv)
 {
-    mp_thread_set_name("smtc/mpv");
-    auto mpv = static_cast<mpv_handle *>(arg);
     smtc_ctx ctx = {
         .log = mp_client_get_log(mpv),
         .mpv = mpv
@@ -510,7 +508,7 @@ static void mpv_event_loop_fn(void *arg)
     for (;;) {
         mpv_event *event = mpv_wait_event(mpv, -1);
         if (event->event_id == MPV_EVENT_SHUTDOWN)
-            goto done;
+            return;
         if (event->event_id == MPV_EVENT_PROPERTY_CHANGE) {
             auto &prop = *static_cast<mpv_event_property *>(event->data);
             if (prop.format == MPV_FORMAT_FLAG && *static_cast<int *>(prop.data))
@@ -523,7 +521,7 @@ static void mpv_event_loop_fn(void *arg)
     mp_thread win_event_loop;
     if (mp_thread_create(&win_event_loop, win_event_loop_fn, &ctx)) {
         MP_ERR(&ctx, "Failed to create window event thread!\n");
-        goto done;
+        return;
     }
 
     // It is recommended that you keep the system controls in sync with your
@@ -568,13 +566,19 @@ static void mpv_event_loop_fn(void *arg)
         }
     }
     mp_thread_join(win_event_loop);
+}
 
-done:
+static MP_THREAD_VOID mpv_event_loop_fn(void *arg)
+{
+    mp_thread_set_name("smtc/mpv");
+    auto mpv = static_cast<mpv_handle *>(arg);
+    run_mpv_event_loop(mpv);
     mpv_destroy(mpv);
+    MP_THREAD_RETURN();
 }
 
 void mp_smtc_init(mpv_handle *mpv)
 {
-    if (!mp_client_start_thread(mpv, mpv_event_loop_fn, mpv))
+    if (mp_thread_create_detached(mpv_event_loop_fn, mpv))
         mpv_destroy(mpv);
 }

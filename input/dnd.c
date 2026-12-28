@@ -106,7 +106,7 @@ end:
     mpv_free_node_contents(&drop_type);
 }
 
-static void mpv_event_loop_fn(void *arg)
+static MP_THREAD_VOID mpv_event_loop_fn(void *arg)
 {
     mp_thread_set_name("dnd");
     mpv_handle *mpv = arg;
@@ -141,6 +141,7 @@ static void mpv_event_loop_fn(void *arg)
     }
 
     mpv_destroy(mpv);
+    MP_THREAD_RETURN();
 }
 
 void mp_dnd_init(mpv_handle *mpv)
@@ -150,6 +151,6 @@ void mp_dnd_init(mpv_handle *mpv)
     mpv_destroy(mpv);
     return;
 #endif
-    if (!mp_client_start_thread(mpv, mpv_event_loop_fn, mpv))
+    if (mp_thread_create_detached(mpv_event_loop_fn, mpv))
         mpv_destroy(mpv);
 }
