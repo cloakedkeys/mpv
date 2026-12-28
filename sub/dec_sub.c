@@ -313,14 +313,18 @@ static bool is_packet_visible(struct demux_packet *p, double video_pts)
 // to be decoded again if the subtitle decoder is reinitialized.
 static void free_old_pkts(struct dec_sub *sub, double video_pts)
 {
-    while (sub->first_cached_pkt < sub->cached_pkt_pos) {
-        struct demux_packet **pkt = &sub->cached_pkts[sub->first_cached_pkt];
+    int first = sub->cached_pkt_pos;
+    for (int n = sub->cached_pkt_pos - 1; n >= sub->first_cached_pkt; n--) {
+        struct demux_packet *pkt = sub->cached_pkts[n];
+        sub->cached_pkts[n] = NULL;
         // Without a known duration, they end once the next one starts.
-        if ((*pkt)->sub_duration >= 0 && is_packet_visible(*pkt, video_pts))
-            break;
-        TA_FREEP(pkt);
-        sub->first_cached_pkt++;
+        if (pkt->sub_duration >= 0 && video_pts <= pkt->pts + pkt->sub_duration) {
+            sub->cached_pkts[--first] = pkt; // no gaps between those left
+        } else {
+            demux_packet_pool_push(sub->packet_pool, pkt);
+        }
     }
+    sub->first_cached_pkt = first;
 }
 
 static bool update_pkt_cache(struct dec_sub *sub, double video_pts)
@@ -336,16 +340,15 @@ static bool update_pkt_cache(struct dec_sub *sub, double video_pts)
     if (!pkt)
         return false;
 
-    double pts = video_pts + sub->shared_opts->sub_delay[sub->order];
     double next_pts = next_pkt ? next_pkt->pts : INT_MAX;
     double end_pts = pkt->sub_duration >= 0 ? pkt->pts + pkt->sub_duration : INT_MAX;
 
-    if (next_pts < pts || end_pts < pts) {
+    if (next_pts < video_pts || end_pts < video_pts) {
         if (sub->cached_pkt_pos + 1 < sub->num_cached_pkts) {
             pkt = NULL;
             sub->cached_pkt_pos++;
         }
-        if (next_pts < pts)
+        if (next_pts < video_pts)
             return true;
     }
 
