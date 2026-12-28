@@ -2091,6 +2091,16 @@ struct frame_params {
     double pts_offset;
 };
 
+static void set_vflip(pl_options pars, struct pl_render_params *params, bool vflip)
+{
+    params->distort_params = NULL;
+    if (vflip) {
+        pl_matrix2x2 m = { .m = {{1, 0}, {0, -1}}, };
+        pars->distort_params.transform.mat = m;
+        params->distort_params = &pars->distort_params;
+    }
+}
+
 static struct frame_params get_frame_params(struct mppl_video *p, struct vo_frame *frame)
 {
     pl_options pars = p->pars;
@@ -2112,13 +2122,7 @@ static struct frame_params get_frame_params(struct mppl_video *p, struct vo_fram
         params.frame_interp_params = NULL;
 #endif
 
-    if (frame->current && frame->current->params.vflip) {
-        pl_matrix2x2 m = { .m = {{1, 0}, {0, -1}}, };
-        pars->distort_params.transform.mat = m;
-        params.distort_params = &pars->distort_params;
-    } else {
-        params.distort_params = NULL;
-    }
+    set_vflip(pars, &params, frame->current && frame->current->params.vflip);
 
     return (struct frame_params){ params, can_interpolate, pts_offset };
 }
@@ -2755,6 +2759,7 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
     // the resulting mix is the correct frame for this PTS
     struct pl_frame image = *(struct pl_frame *) mix.frames[0];
     struct mp_image *mpi = image.user_data;
+    set_vflip(pars, &params, mpi->params.vflip);
 
     // Clear reference luminance before taking a screenshot, we want screenshot
     // to be independent of the system reference luminance.
@@ -2887,7 +2892,7 @@ void mppl_video_screenshot(struct mppl_video *p, struct voctrl_screenshot *args)
     }
     if (fp->sign_layer) {
         add_signs_hook(p, &params,
-                       blend_subs == BLEND_SUBS_VIDEO ? 0 : image.rotation, false,
+                       blend_subs == BLEND_SUBS_VIDEO ? 0 : image.rotation, mpi->params.vflip,
                        blend_subs ? 0 : dst.x0, blend_subs ? 0 : dst.y0);
     }
 
