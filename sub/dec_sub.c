@@ -438,9 +438,10 @@ void sub_redecode_cached_packets(struct dec_sub *sub)
     mp_mutex_unlock(&sub->lock);
 }
 
+// draw_flags is a bit field of OSD_DRAW_* constants.
 // Unref sub_bitmaps.rc to free the result. May return NULL.
 struct sub_bitmaps *sub_get_bitmaps(struct dec_sub *sub, struct mp_osd_res dim,
-                                    int format, double pts)
+                                    int format, int draw_flags, double pts)
 {
     mp_mutex_lock(&sub->lock);
 
@@ -453,7 +454,7 @@ struct sub_bitmaps *sub_get_bitmaps(struct dec_sub *sub, struct mp_osd_res dim,
 
     if (!(sub->end != MP_NOPTS_VALUE && pts >= sub->end) &&
         sub->sd->driver->get_bitmaps)
-        res = sub->sd->driver->get_bitmaps(sub->sd, dim, format, pts);
+        res = sub->sd->driver->get_bitmaps(sub->sd, dim, format, draw_flags, pts);
 
     mp_mutex_unlock(&sub->lock);
     return res;

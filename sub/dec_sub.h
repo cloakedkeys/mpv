@@ -24,7 +24,6 @@ enum sd_ctrl {
     SD_CTRL_UPDATE_OPTS,
     SD_CTRL_APPLY_DVDNAV,   // const struct stream_nav_state *
     SD_CTRL_HAS_VIDEO_TYPESETTING,  // bool *, only set if true
-    SD_CTRL_SET_DRAW_FLAGS, // int *, see OSD_DRAW_BLEND_SIGNS and the flags after it
     SD_CTRL_GET_ASS_GROUPS, // char ***, to be freed like a string list option
 };
 
@@ -65,7 +64,7 @@ void sub_redecode_cached_packets(struct dec_sub *sub);
 void sub_read_packets(struct dec_sub *sub, double video_pts, bool force,
                       bool *packets_read, bool *sub_updated);
 struct sub_bitmaps *sub_get_bitmaps(struct dec_sub *sub, struct mp_osd_res dim,
-                                    int format, double pts);
+                                    int format, int draw_flags, double pts);
 char *sub_get_text(struct dec_sub *sub, double pts, enum sd_text_type type);
 char *sub_ass_get_extradata(struct dec_sub *sub);
 struct sd_times sub_get_times(struct dec_sub *sub, double pts);
