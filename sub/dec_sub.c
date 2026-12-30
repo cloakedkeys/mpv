@@ -646,8 +646,8 @@ struct sub_lines *sub_get_lines(struct dec_sub *sub)
     struct sub_lines *res = NULL;
     if (sub->sd->driver->get_lines) {
         res = sub->sd->driver->get_lines(sub->sd);
-        if (!res || !res->num_entries)
-            goto done;
+    }
+    if (res && res->num_entries) {
         qsort(res->entries, res->num_entries, sizeof(res->entries[0]),
               sub_line_cmp);
         dedup_sub_lines(res);
@@ -655,7 +655,6 @@ struct sub_lines *sub_get_lines(struct dec_sub *sub)
         qsort(res->entries, res->num_entries, sizeof(res->entries[0]),
               sub_line_cmp);
     }
-done:
     mp_mutex_unlock(&sub->lock);
     return res;
 }
